@@ -268,6 +268,254 @@ main {
   line-height: 1.7;
 }
 
+.home-actions,
+.admin-nav,
+.reservation-actions,
+.inline-form-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.slot-book-button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.slot-book-button:disabled {
+  color: #777f76;
+  background: #edf0e9;
+  cursor: not-allowed;
+}
+
+.result-message {
+  margin: 18px 0 0;
+  padding: 13px 16px;
+  border: 1px solid #dce8d7;
+  border-radius: 9px;
+  color: #315d46;
+  background: #f0f6ed;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.result-message.error {
+  border-color: #efd8d4;
+  color: #9b3f35;
+  background: #fff7f5;
+}
+
+.admin-page {
+  padding-bottom: 56px;
+}
+
+.admin-card {
+  margin-top: 24px;
+  padding: 26px 30px;
+  border: 1px solid #e7eadf;
+  border-radius: 16px;
+  background: rgb(255 255 252 / 88%);
+  box-shadow: 0 16px 48px rgb(46 63 46 / 5%);
+}
+
+.admin-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 19px;
+}
+
+.admin-card-heading .eyebrow {
+  margin-bottom: 7px;
+}
+
+.admin-card-heading h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.admin-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-list-item {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 15px;
+  border: 1px solid #e9eee5;
+  border-radius: 10px;
+  background: #fbfcf8;
+}
+
+.admin-list-item strong {
+  color: #35463a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-list-item p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-confirmed {
+  color: #315d46;
+  background: #edf4e9;
+}
+
+.status-pending {
+  color: #815d22;
+  background: #fbf2df;
+}
+
+.status-cancelled {
+  color: #777f76;
+  background: #edf0e9;
+}
+
+.text-button {
+  padding: 5px 2px;
+  border: 0;
+  color: #315d46;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.danger-text {
+  color: #9b3f35;
+}
+
+.reservation-item {
+  align-items: flex-start;
+}
+
+.reservation-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.admin-form {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 7px;
+  color: #46544a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-form input,
+.admin-form select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 11px;
+  border: 1px solid #dce3d8;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-form input:focus,
+.admin-form select:focus {
+  border-color: #6e8d72;
+  outline: 3px solid rgb(83 120 87 / 12%);
+}
+
+.slot-create-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wide-field {
+  grid-column: 1 / -1;
+}
+
+.primary-button {
+  width: fit-content;
+  min-height: 43px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--green);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.invite-form > label {
+  margin-bottom: -7px;
+}
+
+.invite-form .inline-form-row input {
+  flex: 1;
+}
+
+.form-hint {
+  margin: -5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.invite-link-wrap {
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #f1f5ed;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.invite-link-wrap a {
+  color: #315d46;
+  text-decoration: underline;
+}
+
 .schedule-page .welcome-decoration {
   right: -54px;
   bottom: -28px;
@@ -487,6 +735,13 @@ h1 {
     align-items: flex-start;
   }
 
+  .home-actions,
+  .admin-nav {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 7px;
+  }
+
   .schedule-heading h1 {
     font-size: clamp(34px, 9vw, 44px);
   }
@@ -508,6 +763,34 @@ h1 {
   .slot-item {
     grid-template-columns: 1fr auto;
     gap: 8px 12px;
+  }
+
+  .admin-card {
+    padding: 21px 17px;
+  }
+
+  .admin-list-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reservation-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .slot-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  .wide-field {
+    grid-column: auto;
+  }
+
+  .invite-form .inline-form-row {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .slot-details {

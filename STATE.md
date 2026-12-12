@@ -1,4 +1,4 @@
-# Project state — 2026-12-08
+# Project state — 2026-12-12
 
 *Research Harness: RESEARCH / AGENTS / STATE.*
 *harness: v1 (2026-11-26) — `/research-harness`*
@@ -18,12 +18,12 @@
 |---|---|---|
 | M0 — policy and scope definition | Complete | `docs/wiki/project-brief.md` |
 | M1 — app foundation, invitation/auth, slot browsing | Complete | Invitation/auth and active-student slot browsing verified; slots RLS enabled and forced. See `docs/task/20261207-m1-slot-browsing.md`. |
-| M2 — booking/cancellation and tutor management | Not started | See M2 in the project brief |
+| M2 — booking/cancellation and tutor management | Core flow verified | Migration applied; student booking/cancellation/rebooking, approval, tutor cancellation, slot closing, and overlap rejection verified in the browser. See `docs/task/20261212-m2-booking-management.md`. |
 | M3 — PWA and push notifications | Not started | See M3 in the project brief |
 
 ## Next
 
-Start M2: implement booking/cancellation and tutor management so one real booking can be completed in the app.
+M2 test slots and bookings are cleaned up. Await the user's direction. Optional M2 follow-up checks: capacity under two simultaneous student accounts, invite/suspension flows, and handling profiles with no display name.
 
 ## Open decisions
 
