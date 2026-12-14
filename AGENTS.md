@@ -36,3 +36,13 @@ This is a small, iterative side project: build a booking app, try it in the real
 - `[WIP]` means the user is still writing the task; do not execute it until changed to `[ ]`.
 - `/llm-wiki:project-daily-report`, `/llm-wiki:project-weekly-report`, and `/llm-wiki:project-wiki-sync` maintain reports and durable wiki knowledge.
 - Never commit or push automatically.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

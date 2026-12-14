@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PwaRegistration } from "@/app/pwa-registration";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,6 +9,19 @@ export const metadata: Metadata = {
     template: "%s | yuyue",
   },
   description: "초대받은 수강생을 위한 중국어 수업 예약",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "yuyue",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
@@ -18,6 +32,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body>
+        <PwaRegistration />
         <div className="app-frame">
           <header className="site-header">
             <Link className="brand" href="/" aria-label="yuyue 홈">

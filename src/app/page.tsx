@@ -90,7 +90,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <p className="intro-copy">이번 주에 열려 있는 수업 시간입니다.</p>
         </div>
         <div className="home-actions">
-          {profile.role === "admin" ? <Link className="secondary-button button-link" href="/admin">원장 관리</Link> : <Link className="secondary-button button-link" href="/me/reservations">내 예약</Link>}
+          {profile.role === "admin" ? (
+            <Link className="secondary-button button-link" href="/admin">원장 관리</Link>
+          ) : (
+            <>
+              <Link className="secondary-button button-link" href="/me/reservations">내 예약</Link>
+              <Link className="secondary-button button-link" href="/settings">알림 설정</Link>
+            </>
+          )}
           <form action={signOut}>
             <button className="secondary-button" type="submit">로그아웃</button>
           </form>
