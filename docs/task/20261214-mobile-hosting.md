@@ -14,17 +14,29 @@ updated: 2026-12-14
 - M3 웹앱 코드와 Playwright 기본 스모크 테스트는 구현되어 있다.
 - Supabase DB migration `20261214000100`, `20261214000200`이 적용됐다. 프로젝트 ref는 `wilvmykpuecsexqtuimk`; CLI 환경 표시는 `production`이다. 사용자가 검수용으로 사용하기로 했다.
 - `dispatch-push` Edge Function, VAPID secrets, Vault cron secret, 1분 Cron이 활성화됐고 빈 큐 호출은 HTTP 200을 반환한다.
-- Next.js 앱은 호스팅에 배포되지 않았다. 로컬 `.env.local`에는 공개 설정만 있고 Git에서 제외된다.
+- 호스팅은 **Netlify Free**로 결정됐으며 Next.js 앱은 `https://yuyue-imdanboy.netlify.app`에 배포됐다. 로컬 `.env.local`에는 공개 설정만 있고 Git에서 제외된다.
 - 사용자는 선생님/학생 테스트 계정을 제공했다. 계정 role/status를 검증 전제로 두지 말고 read-only로 확인한다. 비밀번호·OTP는 받거나 문서에 저장하지 않는다.
 - 세션 출력에 legacy `service_role` 키가 노출됐다. 사용자는 모바일 테스트를 마친 뒤 마지막에 교체하길 원한다. 교체 전 키를 다시 조회·출력·배포하지 않는다.
 
 ## TODO
-1. [ ] 기존 호스팅 주소가 있는지 확인한다. 없으면 Vercel HTTPS preview 배포를 준비한다.
-2. [ ] 유료 플랜 또는 추가 비용이 요구되면 멈추고 사용자에게 확인한다.
-3. [ ] HTTPS URL에 맞춰 앱 환경변수와 Supabase Auth Site URL/redirect allowlist를 설정한다.
-4. [ ] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다.
-5. [ ] 모바일 홈 화면 설치, 학생 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다.
-6. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
+1. [x] Netlify에 GitHub 저장소를 연결하고 Free 플랜으로 HTTPS 배포한다. Netlify의 Next.js OpenNext adapter를 사용한다. `imdanboy/yuyue`의 `main` 브랜치가 연결됐고, 2026-12-14 Git-backed production deploy가 Published 상태임을 확인했다. Production은 공개, Deploy Previews는 비공개다.
+2. [x] Netlify Free는 1개월 체험판이 아니다: 팀 플랜 `Free`, 월 300 크레딧 hard limit, 자동 충전 없음. 기존 사이트가 없었고 소규모 교습소 트래픽은 Free 한도 내에서 시작하는 것으로 판단했다. 프로덕션 배포 1회는 15 크레딧이며, 초과 시 사이트가 중지되므로 usage dashboard를 모니터링하고 유료 전환하지 않는다.
+3. [x] HTTPS URL에 맞춰 앱 환경변수와 Supabase Auth Site URL/redirect allowlist를 설정한다. Netlify 앱 URL과 Supabase callback 경로가 배포 도메인으로 설정됐다.
+4. [x] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다. 2026-12-14 Supabase read-only query에서 선생님 `admin/active`, 학생 `student/active` 확인.
+5. [ ] Supabase `Magic Link or OTP` 이메일 템플릿에 `{{ .Token }}`을 넣어 코드가 보이도록 설정한다. `Invite User` 템플릿은 초대 수락 링크용이므로 변경하지 않는다.
+6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 사용자 승인에 따라 main에 커밋/푸시하며, Netlify 자동 배포 상태는 푸시 후 확인한다.
+7. [ ] 템플릿 설정 및 배포 확인 후 iPhone PWA 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다.
+8. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
+
+## 2026-12-14 진행 기록
+- `npm run build`, `npm run lint`, `npm run typecheck` 성공, `npm run test:e2e` 6/6 통과.
+- Netlify Free 팀에 `yuyue-imdanboy` 프로젝트를 만들고 프로덕션 배포했다. Netlify OpenNext runtime이 자동 적용됐고 HTTP 요청은 HTTPS로 301 리다이렉트한다. TLS 연결은 성립한다.
+- 사용자가 기존 GitHub 저장소 연결을 마쳤다. Netlify API에서 repository URL `https://github.com/imdanboy/yuyue`, branch `main`, build command `npm run build`를 확인했고, 최신 배포가 `main` 커밋에서 Published 상태다.
+- Netlify 사이트 환경에는 앱 URL, Supabase 공개 설정, VAPID 공개 키만 넣었다. `SUPABASE_SERVICE_ROLE_KEY`는 배포하지 않았다.
+- Supabase `auth.site_url`과 callback allowlist를 변경했으며, `supabase config diff`에서 해당 두 설정의 원격 차이가 없는 것을 확인했다. 다른 원격 Auth 설정은 수정하지 않았다.
+- iOS PWA에서 이메일 링크가 Chrome으로 열려 PKCE 컨텍스트가 갈라지는 문제를 피하도록, 기존 회원 로그인 UI를 8자리 이메일 OTP 코드 요청/앱 내 검증으로 변경했다. `shouldCreateUser: false`와 초대 전용 정책은 유지하며 코드 입력값은 저장하지 않는다. 코드는 승인받아 커밋/푸시하며, Supabase 로그인 이메일 템플릿에 `{{ .Token }}` 설정이 필요하다.
+- 프로젝트가 팀 기본값에 따라 private로 생성됐으나 사용자가 Production 공개 및 Deploy Previews 비공개 설정을 저장했다. `/login`, `/manifest.webmanifest`, `/sw.js`가 200이고 manifest는 `standalone` PWA 설정을 제공한다. `/`는 비로그인 사용자를 로그인 화면으로 리다이렉트한다.
+- 실제 모바일 기기에서 로그인/푸시 검수는 OTP 템플릿 설정 및 코드 배포 확인 후 수행한다. legacy `service_role` 교체도 요청한 순서대로 아직 수행하지 않았다.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.
@@ -33,4 +45,4 @@ updated: 2026-12-14
 - 비밀 키를 저장소/대화에 노출하지 않고, 테스트 후 legacy key 교체가 끝난다.
 
 ## 다음 세션 시작
-먼저 `STATE.md`와 이 task note를 읽는다. CLI는 이미 기존 Supabase 프로젝트에 연결돼 있으므로 `supabase link`나 migration repair를 반복하지 않는다. 앱 호스팅·도메인 설정은 새 외부 변경이므로 비용과 배포 범위를 확인하고 진행한다.
+먼저 `STATE.md`와 이 task note를 읽는다. CLI는 이미 기존 Supabase 프로젝트에 연결돼 있으므로 `supabase link`나 migration repair를 반복하지 않는다. 호스팅은 Netlify Free로 결정됐으며, Free 한도를 넘기 위한 결제/업그레이드는 사용자 확인 없이 진행하지 않는다.

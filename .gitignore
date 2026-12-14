@@ -9,3 +9,6 @@ build/
 supabase/.temp/
 playwright-report/
 test-results/
+
+# Local Netlify folder
+.netlify

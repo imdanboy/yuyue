@@ -46,3 +46,15 @@ updated: 2026-12-14
 - **결정:** 푸시 권한은 학생이 설정 화면에서 직접 켜며, 기기별 구독을 저장한다. 확정·취소와 확정 예약의 24시간/1시간 전 알림은 DB 큐에 기록하고 Supabase Edge Function이 발송한다. pending 예약에는 알림/리마인더를 만들지 않는다.
 - **이유:** 브라우저 알림은 명시적 동의가 필요하고, 예약 트랜잭션과 외부 Push 서비스의 가용성을 분리해 재시도·취소 처리를 할 수 있어야 한다.
 - **영향:** Supabase에 푸시 migration, VAPID secrets, Edge Function과 Cron 스케줄을 별도 설정해야 한다. 페이지/예약 데이터는 서비스 워커에서 캐시하지 않는다.
+
+## 2026-12-14 — 앱 호스팅은 Netlify Free로 시작
+
+- **결정:** Next.js 앱의 HTTPS 호스팅은 Netlify Free를 우선 사용한다. Vercel Hobby는 개인·비상업적 사용으로 제한되어, 유료 교습 운영을 지원하는 이 앱에는 적합하지 않을 수 있다.
+- **이유:** Netlify는 [Free 플랜에서 상업 프로젝트도 허용한다고 안내](https://www.netlify.com/blog/introducing-netlify-free-plan/)하며, 현재 [Next.js App Router·Server Actions·Route Handlers 지원](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)을 제공한다.
+- **제약:** 현재 가격 페이지는 Free 월 300 크레딧을 표시한다. 한도와 월 사용량을 모니터링하고, 초과 시 유료 전환하지 않고 중단한 뒤 사용자 확인을 받는다. 실제 배포는 별도 작업에서 수행한다.
+
+## 2026-12-14 — 기존 회원 로그인은 앱 내 이메일 OTP 코드 입력
+
+- **결정:** 초대 수락은 기존 Supabase Invite 링크를 유지하고, 기존 회원의 일반 로그인은 이메일 링크 대신 8자리 OTP 코드를 PWA 안에 입력한다. 공개 가입은 계속 비활성화하고 `shouldCreateUser: false`를 유지한다.
+- **이유:** iOS 홈 화면 PWA와 기본 브라우저는 인증 저장소를 공유하지 않을 수 있다. 메일 링크가 Chrome/Safari로 열리면 PKCE verifier가 시작한 PWA에 없어 로그인이 실패할 수 있다. 앱 안에서 코드 검증을 끝내면 컨텍스트 전환을 피한다.
+- **보안·운영:** 앱은 코드를 영속 저장하지 않고 Supabase `verifyOtp`에 바로 전달한다. Supabase Magic Link/OTP 이메일 템플릿에 `{{ .Token }}`을 표시해야 하며, Invite User 템플릿은 변경하지 않는다.

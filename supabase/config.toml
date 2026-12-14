@@ -1,2 +1,13 @@
 [functions.dispatch-push]
 verify_jwt = false
+
+[auth]
+site_url = "https://yuyue-imdanboy.netlify.app"
+additional_redirect_urls = [
+  "http://localhost:3000/auth/callback",
+  "http://127.0.0.1:3000/auth/callback",
+  "https://yuyue-imdanboy.netlify.app/auth/callback",
+]
+
+[auth.email]
+otp_length = 8

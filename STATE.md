@@ -10,7 +10,7 @@
 - Repository initialized and first commit pushed to `origin/main`.
 - Product brief is available in the repository at [docs/wiki/project-brief.md](docs/wiki/project-brief.md), copied from the home wiki note.
 - Product policies and MVP scope are documented. The Next.js app foundation and invite-only auth/RLS implementation are in place; the user has verified invitation email acceptance and `student/active` profile creation.
-- PWA installation, student push settings, protected subscription storage, notification queue, Edge Function, VAPID secrets, Vault secret, and one-minute Cron are configured. Edge dispatch and Cron returned HTTP 200; four Playwright PWA/access-control smoke tests pass. Actual student/device delivery remains unverified.
+- PWA installation, student push settings, protected subscription storage, notification queue, Edge Function, VAPID secrets, Vault secret, and one-minute Cron are configured. Edge dispatch and Cron returned HTTP 200; production build, lint, typecheck, and six Playwright PWA/login smoke tests pass. Both provided accounts were read-only verified as active admin/student. Netlify Free production deploy is published from GitHub `main`; Supabase redirects are configured, production is public, and previews are private. An iOS-friendly email-code login is implemented locally but not deployed; the Supabase OTP email template still needs configuration. Actual student/device delivery remains unverified.
 - The project is intended to be tried in the small tutoring service and improved iteratively from feedback; there is no global numeric success gate or project stop date.
 
 ## Milestones
@@ -24,7 +24,7 @@
 
 ## Next
 
-Start a new session with `docs/task/20261214-mobile-hosting.md`: configure an HTTPS app host (likely Vercel), test the provided teacher/student accounts and real mobile push, then rotate the exposed legacy `service_role` credential last. The app host is not deployed yet; avoid asking for passwords/OTPs or putting secrets in the repo.
+Continue `docs/task/20261214-mobile-hosting.md`: set the Supabase Magic Link/OTP email template to show `{{ .Token }}` (leave Invite User unchanged), verify the GitHub main deployment, then test iPhone PWA login and real push. Only after all verification, rotate the exposed legacy `service_role` credential and update the host. Never ask for passwords/OTPs or put secrets in the repo.
 
 ## Open decisions
 

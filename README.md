@@ -11,6 +11,10 @@ npm run dev
 
 브라우저에서 `http://localhost:3000`을 엽니다. `npm run build`로 프로덕션 빌드를 확인할 수 있습니다.
 
+## 호스팅
+
+앱은 Netlify Free의 HTTPS 주소 [yuyue-imdanboy.netlify.app](https://yuyue-imdanboy.netlify.app)에 배포되어 있습니다. Free는 매 결제 주기마다 300 크레딧을 받는 $0 플랜이며 자동 충전은 없습니다. 한도를 쓰면 사이트가 다음 주기까지 일시 중지됩니다. 상업 프로젝트 사용도 [Netlify 안내](https://www.netlify.com/blog/introducing-netlify-free-plan/)에서 허용한다고 명시합니다. 배포·Auth 설정 및 모바일 검수 기록은 [`docs/task/20261214-mobile-hosting.md`](docs/task/20261214-mobile-hosting.md)를 참고하세요.
+
 ## 자동 스모크 테스트
 
 Playwright의 Chromium 테스트는 PWA manifest·서비스 워커·로그인 가드와 잘못된 푸시 구독 요청을 검증합니다.
@@ -46,7 +50,7 @@ npm run test:e2e
 
    이메일은 선택 사항이고, 만료 일수는 1~90일입니다. 출력된 초대 URL은 해당 수강생에게 안전하게 전달하세요. 코드는 DB에 해시로만 저장됩니다. 이메일을 지정하지 않으면 첫 유효 요청의 이메일 주소에 초대가 예약됩니다. 주소를 잘못 입력했다면 새 링크를 발급하세요.
 
-초대 수락은 Supabase Admin Invite 이메일을 사용하며, 기존 수강생 로그인은 PKCE 매직링크를 사용합니다. Supabase 기본 이메일 발송은 프로젝트 조직 멤버 이메일로 제한되므로 외부 학생 주소로 테스트하려면 SMTP 설정이 필요합니다. 발송 한도도 있으니 실제 서비스 전에는 SMTP와 전체 흐름을 확인하세요.
+초대 수락은 Supabase Admin Invite 이메일 링크를 사용하고, 기존 수강생 로그인은 이메일의 8자리 코드를 앱 안에 입력하는 방식입니다. 로그인 이메일 템플릿은 `{{ .Token }}`을 포함하도록 설정해야 합니다. Supabase 기본 이메일 발송은 프로젝트 조직 멤버 이메일로 제한되므로 외부 학생 주소로 테스트하려면 SMTP 설정이 필요합니다. 발송 한도도 있으니 실제 서비스 전에는 SMTP와 전체 흐름을 확인하세요.
 
 ## PWA 및 푸시 알림 운영 설정
 
@@ -95,7 +99,7 @@ npm run test:e2e
 
 ## 현재 범위
 
-- `/login`: 기존 활성 수강생에게 이메일 로그인 링크 발송
+- `/login`: 기존 활성 수강생에게 일회용 이메일 로그인 코드 발송 및 앱 내 검증
 - `/invite/:code`: 유효한 초대 코드로 이메일 인증 후 계정 활성화
 - `/`: 활성 프로필만 접근 가능. 한국 시간 기준 주간 조회, 슬롯 예약, 예약 가능 인원 표시
 - `/me/reservations`: 예약 확인 및 정책에 따른 학생 취소
