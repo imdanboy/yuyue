@@ -24,8 +24,8 @@ updated: 2026-12-15
 3. [x] HTTPS URL에 맞춰 앱 환경변수와 Supabase Auth Site URL/redirect allowlist를 설정한다. Netlify 앱 URL과 Supabase callback 경로가 배포 도메인으로 설정됐다.
 4. [x] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다. 2026-12-14 Supabase read-only query에서 선생님 `admin/active`, 학생 `student/active` 확인.
 5. [ ] Supabase `Magic Link or OTP` 이메일 템플릿에 `{{ .Token }}`을 넣어 코드가 보이도록 설정한다. `Invite User` 템플릿은 초대 수락 링크용이므로 변경하지 않는다. 현재 Free 프로젝트의 기본 이메일 발송기는 템플릿 수정을 허용하지 않는다. 유료 플랜 또는 SMTP 설정이 필요하나 SMTP 제공자/비용 결정 전에는 진행하지 않는다.
-6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 사용자 승인에 따라 main에 커밋/푸시하며, Netlify 자동 배포 상태는 푸시 후 확인한다.
-7. [ ] 템플릿 설정 및 배포 확인 후 iPhone PWA 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다.
+6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 사용자 요청으로 Netlify production에 직접 배포했다. 현재 GitHub CLI 계정의 저장소 쓰기 권한 문제로 `main` push는 거부되어 원격 브랜치는 이전 커밋 상태다.
+7. [ ] SMTP/OTP 템플릿 설정 후 iPhone PWA 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다. 앱 프로덕션 배포는 완료했으나 Supabase Free 기본 provider가 OTP 템플릿을 막아 코드 이메일 로그인을 아직 실기기에서 끝까지 검수할 수 없다.
 8. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
 
 ## 2026-12-14 진행 기록
@@ -42,7 +42,8 @@ updated: 2026-12-15
 - 메일 앱으로 전환하거나 PWA 화면이 다시 열려도 인증 흐름을 이어가도록 이메일과 코드 입력 단계만 `sessionStorage`에 임시 보존한다. OTP 값은 앱 상태/저장소에 기록하지 않는다.
 - 코드 입력 화면에 현재 이메일, 코드 재전송, 입력 오류 시 기존 코드 보존을 추가했다. 모바일 입력 자동완성과 터치 타깃을 보강했다.
 - `npm run test:e2e` 7/7, `npm run lint`, `npm run typecheck`, `npm run build` 통과. Supabase Auth config diff에서 변경 범위가 로그인 템플릿뿐임을 확인했다. `supabase config push`는 Free 프로젝트의 기본 이메일 provider가 `auth.email_templates` entitlement를 요구해 HTTP 400으로 거부됐다. 유료 플랜으로 올리지 않으며, custom SMTP는 제공자와 비용 승인 전 보류한다.
-- 앱 코드 배포와 실기기 검수는 별개로 진행할 수 있지만, 숫자 OTP 메일을 받는 최종 검수는 SMTP 설정 후 가능하다.
+- 커밋 `e78b3bb`를 Netlify CLI로 production에 직접 배포했다. GitHub `main` push는 현재 인증 사용자 `longtou-2024`에 저장소 쓰기 권한이 없어 403으로 거부됐다. 배포 URL에서 `/login`, `/manifest.webmanifest`, `/sw.js`가 모두 HTTP 200이다.
+- 숫자 OTP 메일을 받는 실기기 로그인 최종 검수는 SMTP 설정 후 가능하다.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.

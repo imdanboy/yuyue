@@ -10,7 +10,7 @@
 - Repository initialized and first commit pushed to `origin/main`.
 - Product brief is available in the repository at [docs/wiki/project-brief.md](docs/wiki/project-brief.md), copied from the home wiki note.
 - Product policies and MVP scope are documented. The Next.js app foundation and invite-only auth/RLS implementation are in place; the user has verified invitation email acceptance and `student/active` profile creation.
-- PWA installation, student push settings, protected subscription storage, notification queue, Edge Function, VAPID secrets, Vault secret, and one-minute Cron are configured. Edge dispatch and Cron returned HTTP 200; production build, lint, typecheck, and seven Playwright PWA/login smoke tests pass. Both provided accounts were read-only verified as active admin/student. Netlify Free production deploy is published from GitHub `main`; Supabase redirects are configured, production is public, and previews are private. An iOS-friendly email-code login with resumable code entry and resend is implemented locally but not yet deployed. Supabase Free with its default email provider blocks OTP template edits; the template must be configured after a custom SMTP/provider decision. Actual student/device delivery remains unverified.
+- PWA installation, student push settings, protected subscription storage, notification queue, Edge Function, VAPID secrets, Vault secret, and one-minute Cron are configured. Edge dispatch and Cron returned HTTP 200; production build, lint, typecheck, and seven Playwright PWA/login smoke tests pass. Both provided accounts were read-only verified as active admin/student. Netlify Free production is live; latest commit `e78b3bb` was deployed directly via Netlify CLI after GitHub push was denied for the current account. Supabase redirects are configured, production is public, and previews are private. Mobile email-code login now resumes and supports resend, but Supabase Free's default email provider blocks OTP template edits. SMTP/provider choice and actual student/device login/push testing remain.
 - The project is intended to be tried in the small tutoring service and improved iteratively from feedback; there is no global numeric success gate or project stop date.
 
 ## Milestones
@@ -24,7 +24,7 @@
 
 ## Next
 
-Continue `docs/task/20261214-mobile-hosting.md`: set the Supabase Magic Link/OTP email template to show `{{ .Token }}` (leave Invite User unchanged), verify the GitHub main deployment, then test iPhone PWA login and real push. Only after all verification, rotate the exposed legacy `service_role` credential and update the host. Never ask for passwords/OTPs or put secrets in the repo.
+Continue `docs/task/20261214-mobile-hosting.md`: resolve the GitHub write permission if a `main` push is needed; choose/approve an SMTP provider (or plan) before setting Supabase Magic Link/OTP to show `{{ .Token }}` (leave Invite User unchanged); then test iPhone PWA login and real push. Only after all verification, rotate the exposed legacy `service_role` credential and update the host. Never ask for passwords/OTPs or put secrets in the repo.
 
 ## Open decisions
 
