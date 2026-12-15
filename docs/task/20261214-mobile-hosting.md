@@ -50,6 +50,7 @@ updated: 2026-12-15
 - 실기기에서 OTP 메일 수신 및 코드 로그인이 성공했다. 푸시 구독·예약 이벤트 실제 수신 검수는 계속 남아 있다.
 - 푸시 설정을 켠 뒤 다시 `꺼짐`으로 보인다는 보고가 있었다. `push_subscriptions`에서 테스트 계정의 구독 레코드가 없고 Postgres 로그에 `invalid regular expression: invalid repetition count(s)`가 남아 원인을 확인했다. 저장 함수의 `{20,256}` 범위가 정규식 한도를 넘어 유효한 P-256 키 검증이 실패했다. migration `20261215000100_fix_push_subscription_key_validation.sql`을 적용해 범위 검사를 `char_length`와 단순 문자 집합 검사로 분리했다. 사용자가 같은 홈 화면 PWA에서 알림 켜기를 다시 시도한 뒤 화면 성공 및 DB 구독 레코드 저장을 확인했다. 실제 푸시 수신은 테스트 예약으로 검증해야 한다.
 - 사용자의 반응성 요청에 따라 경로 이동 링크와 Server Action 버튼에 즉시 대기 문구/스피너를 추가하고 `/settings`, `/me/reservations` 및 전체 경로에 로딩 화면을 넣었다. `npm run lint`, `npm run typecheck`, `npm run test:e2e` 8/8, `npm run build` 통과. `7a072ff`를 Netlify CLI로 production에 배포했으며 `/login`, `/settings`, `/me/reservations`, `/sw.js`가 HTTP 200이다.
+- 원장 계정 로그아웃이 원장 홈에만 있던 문제를 해결했다. 로그아웃 버튼을 원장 관리 화면 및 내 예약/알림 설정 화면에 추가했고, `25477d3`를 Netlify CLI로 production에 배포했다. 관련 경로 HTTP 200 확인.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.
