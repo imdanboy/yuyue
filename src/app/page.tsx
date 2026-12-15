@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { bookSlot } from "@/app/actions/booking";
 import { signOut } from "@/app/actions/auth";
+import { NavigationLink } from "@/app/ui/navigation-link";
+import { SubmitButton } from "@/app/ui/submit-button";
 import {
   formatSlotDate,
   formatSlotTime,
@@ -91,15 +93,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
         <div className="home-actions">
           {profile.role === "admin" ? (
-            <Link className="secondary-button button-link" href="/admin">원장 관리</Link>
+            <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 화면 여는 중…">원장 관리</NavigationLink>
           ) : (
             <>
-              <Link className="secondary-button button-link" href="/me/reservations">내 예약</Link>
-              <Link className="secondary-button button-link" href="/settings">알림 설정</Link>
+              <NavigationLink className="secondary-button button-link" href="/me/reservations" pendingLabel="예약 목록 불러오는 중…">내 예약</NavigationLink>
+              <NavigationLink className="secondary-button button-link" href="/settings" pendingLabel="설정 화면 여는 중…">알림 설정</NavigationLink>
             </>
           )}
           <form action={signOut}>
-            <button className="secondary-button" type="submit">로그아웃</button>
+            <SubmitButton className="secondary-button" pendingText="로그아웃 중…">로그아웃</SubmitButton>
           </form>
         </div>
       </div>
@@ -148,9 +150,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                           ) : (
                             <form action={bookSlot}>
                               <input type="hidden" name="slotId" value={slot.id} />
-                              <button className="slot-status slot-book-button" type="submit" disabled={!availabilityBySlot.get(slot.id)?.remaining}>
+                              <SubmitButton className="slot-status slot-book-button" pendingText="예약 중…" disabled={!availabilityBySlot.get(slot.id)?.remaining}>
                                 {availabilityBySlot.get(slot.id)?.remaining ? "예약하기" : "마감"}
-                              </button>
+                              </SubmitButton>
                             </form>
                           )
                         ) : <span className="slot-status">예약 가능</span>}

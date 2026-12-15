@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cancelMyBooking } from "@/app/actions/booking";
+import { NavigationLink } from "@/app/ui/navigation-link";
+import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -65,7 +66,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
           {canCancel ? (
             <form action={cancelMyBooking}>
               <input type="hidden" name="bookingId" value={booking.id} />
-              <button className="text-button danger-text" type="submit">취소</button>
+              <SubmitButton className="text-button danger-text" pendingText="취소 중…">취소</SubmitButton>
             </form>
           ) : null}
         </div>
@@ -81,13 +82,13 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
           <h1>내 예약</h1>
           <p className="intro-copy">다가오는 수업과 예약 기록을 확인하세요.</p>
         </div>
-        <Link className="secondary-button button-link" href="/">시간표로 돌아가기</Link>
+        <NavigationLink className="secondary-button button-link" href="/" pendingLabel="시간표 불러오는 중…">시간표로 돌아가기</NavigationLink>
       </div>
       {result && messages[result] ? <p className="result-message" role="status">{messages[result]}</p> : null}
       {error ? <p className="schedule-message error" role="alert">예약을 불러오지 못했습니다.</p> : null}
       <section className="admin-card" aria-labelledby="upcoming-title">
         <div className="admin-card-heading"><div><p className="eyebrow">UPCOMING</p><h2 id="upcoming-title">다가오는 예약</h2></div></div>
-        {upcoming.length ? <ul className="admin-list">{upcoming.map(renderBooking)}</ul> : <p className="schedule-message">다가오는 예약이 없습니다. <Link href="/">시간표</Link>에서 수업을 예약해 보세요.</p>}
+        {upcoming.length ? <ul className="admin-list">{upcoming.map(renderBooking)}</ul> : <p className="schedule-message">다가오는 예약이 없습니다. <NavigationLink href="/" pendingLabel="시간표 불러오는 중…">시간표</NavigationLink>에서 수업을 예약해 보세요.</p>}
       </section>
       {past.length ? (
         <section className="admin-card" aria-labelledby="history-title">

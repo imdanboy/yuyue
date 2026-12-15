@@ -30,8 +30,8 @@ export function InviteForm({ code }: { code: string }) {
         required
         maxLength={254}
       />
-      <button className="primary-link auth-submit" type="submit" disabled={pending}>
-        {pending ? "보내는 중…" : "이메일 인증 링크 받기"}
+      <button className="primary-link auth-submit" type="submit" disabled={pending} aria-busy={pending}>
+        {pending ? <><span className="inline-spinner is-visible" aria-hidden="true" /> 보내는 중…</> : "이메일 인증 링크 받기"}
       </button>
       {state && <p className={state.ok ? "form-message success" : "form-message error"} role="status">{state.message}</p>}
     </form>

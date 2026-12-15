@@ -284,6 +284,68 @@ main {
   white-space: nowrap;
 }
 
+button[aria-busy="true"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.navigation-link-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.inline-spinner,
+.route-loading-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: yuyue-spin 700ms linear infinite;
+}
+
+.inline-spinner {
+  width: 14px;
+  height: 14px;
+}
+
+.inline-spinner[data-pending="false"] {
+  visibility: hidden;
+}
+
+.route-loading-spinner {
+  width: 24px;
+  height: 24px;
+  color: var(--green);
+}
+
+@keyframes yuyue-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.route-loading .schedule-heading {
+  margin-bottom: 24px;
+}
+
+.route-loading-card {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  gap: 16px;
+}
+
+.route-loading-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .slot-book-button {
   border: 0;
   font: inherit;
@@ -897,5 +959,10 @@ h1 {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .inline-spinner,
+  .route-loading-spinner {
+    animation: none;
   }
 }

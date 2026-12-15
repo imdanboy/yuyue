@@ -115,8 +115,8 @@ export function NotificationSettings({ publicKey }: { publicKey: string }) {
       </p>
       <p className="form-hint">iPhone/iPad에서는 iOS 16.4 이상에서 홈 화면에 추가한 앱으로 알림을 켤 수 있습니다.</p>
       {state === "enabled" ? (
-        <button className="secondary-button" type="button" onClick={disable} disabled={busy}>
-          {busy ? "처리 중…" : "이 기기 알림 끄기"}
+        <button className="secondary-button" type="button" onClick={disable} disabled={busy} aria-busy={busy}>
+          {busy ? <><span className="inline-spinner is-visible" aria-hidden="true" /> 처리 중…</> : "이 기기 알림 끄기"}
         </button>
       ) : state === "disabled" || state === "denied" ? (
         <button
@@ -124,8 +124,9 @@ export function NotificationSettings({ publicKey }: { publicKey: string }) {
           type="button"
           onClick={enable}
           disabled={busy || state === "denied" || !publicKey}
+          aria-busy={busy}
         >
-          {busy ? "처리 중…" : "이 기기에서 알림 켜기"}
+          {busy ? <><span className="inline-spinner is-visible" aria-hidden="true" /> 처리 중…</> : "이 기기에서 알림 켜기"}
         </button>
       ) : null}
       {!publicKey && (state === "disabled" || state === "denied") ? (

@@ -158,8 +158,8 @@ export function LoginForm() {
             autoFocus
             required
           />
-          <button className="primary-link auth-submit" type="submit" disabled={pending}>
-            {pending ? "확인 중…" : "로그인"}
+          <button className="primary-link auth-submit" type="submit" disabled={pending} aria-busy={pending}>
+            {pending ? <><span className="inline-spinner is-visible" aria-hidden="true" /> 확인 중…</> : "로그인"}
           </button>
           <button
             className="auth-secondary"
@@ -189,8 +189,8 @@ export function LoginForm() {
             value={email}
             onChange={(event) => setEmail(event.currentTarget.value)}
           />
-          <button className="primary-link auth-submit" type="submit" disabled={pending}>
-            {pending ? "보내는 중…" : "로그인 코드 받기"}
+          <button className="primary-link auth-submit" type="submit" disabled={pending} aria-busy={pending}>
+            {pending ? <><span className="inline-spinner is-visible" aria-hidden="true" /> 보내는 중…</> : "로그인 코드 받기"}
           </button>
         </form>
       )}

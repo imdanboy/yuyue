@@ -23,6 +23,24 @@ test("service worker registers from the public app shell", async ({ page }) => {
   });
 });
 
+test("navigation shows an immediate pending label while the destination is loading", async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3210",
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  await page.route((url) => new URL(url).pathname === "/login", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+
+  await page.goto("/invite/feedback-test");
+  await page.getByRole("link", { name: /로그인으로/ }).click();
+  await expect(page.getByText("로그인 화면 여는 중…")).toBeVisible();
+  await expect(page.getByText("화면을 불러오고 있습니다…")).toBeVisible();
+  await context.close();
+});
+
 test("login requests an email code without enabling public signup", async ({ page }) => {
   let requestBody: { email?: string; create_user?: boolean } | undefined;
   await page.setViewportSize({ width: 390, height: 844 });

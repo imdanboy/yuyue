@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { resolveBooking } from "@/app/actions/admin";
+import { NavigationLink } from "@/app/ui/navigation-link";
+import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
 import { requireActiveAdmin } from "@/lib/admin-page";
 
@@ -41,8 +42,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <p className="intro-copy">예약과 수업 일정을 관리하세요.</p>
         </div>
         <div className="admin-nav">
-          <Link className="secondary-button button-link" href="/admin/slots">슬롯 관리</Link>
-          <Link className="secondary-button button-link" href="/admin/students">수강생</Link>
+          <NavigationLink className="secondary-button button-link" href="/admin/slots">슬롯 관리</NavigationLink>
+          <NavigationLink className="secondary-button button-link" href="/admin/students">수강생</NavigationLink>
         </div>
       </div>
       {result && messages[result] ? <p className="result-message" role="status">{messages[result]}</p> : null}
@@ -68,13 +69,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     {booking.status === "pending" ? (
                       <form action={resolveBooking} className="inline-form-row">
                         <input type="hidden" name="bookingId" value={booking.id} />
-                        <button className="text-button" type="submit" name="status" value="confirmed">승인</button>
-                        <button className="text-button danger-text" type="submit" name="status" value="cancelled">취소</button>
+                        <SubmitButton className="text-button" pendingText="처리 중…" name="status" value="confirmed">승인</SubmitButton>
+                        <SubmitButton className="text-button danger-text" pendingText="처리 중…" name="status" value="cancelled">취소</SubmitButton>
                       </form>
                     ) : (
                       <form action={resolveBooking}>
                         <input type="hidden" name="bookingId" value={booking.id} />
-                        <button className="text-button danger-text" type="submit" name="status" value="cancelled">취소</button>
+                        <SubmitButton className="text-button danger-text" pendingText="취소 중…" name="status" value="cancelled">취소</SubmitButton>
                       </form>
                     )}
                   </div>
