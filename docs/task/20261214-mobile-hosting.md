@@ -23,9 +23,9 @@ updated: 2026-12-15
 2. [x] Netlify Free는 1개월 체험판이 아니다: 팀 플랜 `Free`, 월 300 크레딧 hard limit, 자동 충전 없음. 기존 사이트가 없었고 소규모 교습소 트래픽은 Free 한도 내에서 시작하는 것으로 판단했다. 프로덕션 배포 1회는 15 크레딧이며, 초과 시 사이트가 중지되므로 usage dashboard를 모니터링하고 유료 전환하지 않는다.
 3. [x] HTTPS URL에 맞춰 앱 환경변수와 Supabase Auth Site URL/redirect allowlist를 설정한다. Netlify 앱 URL과 Supabase callback 경로가 배포 도메인으로 설정됐다.
 4. [x] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다. 2026-12-14 Supabase read-only query에서 선생님 `admin/active`, 학생 `student/active` 확인.
-5. [ ] Supabase `Magic Link or OTP` 이메일 템플릿에 `{{ .Token }}`을 넣어 코드가 보이도록 설정한다. `Invite User` 템플릿은 초대 수락 링크용이므로 변경하지 않는다. 현재 Free 프로젝트의 기본 이메일 발송기는 템플릿 수정을 허용하지 않는다. 유료 플랜 또는 SMTP 설정이 필요하나 SMTP 제공자/비용 결정 전에는 진행하지 않는다.
+5. [x] 소유자가 앱 전용 Gmail 계정을 만들고 2단계 인증 및 앱 비밀번호를 설정한 뒤, Supabase Auth SMTP에 연결했다. Supabase Free의 `Magic Link or OTP` 템플릿에 `{{ .Token }}` 본문과 `yuyue 로그인 코드` 제목을 적용했다. `Invite User` 템플릿은 변경하지 않았다.
 6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 사용자 요청으로 Netlify production에 직접 배포했다. 현재 GitHub CLI 계정의 저장소 쓰기 권한 문제로 `main` push는 거부되어 원격 브랜치는 이전 커밋 상태다.
-7. [ ] SMTP/OTP 템플릿 설정 후 iPhone PWA 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다. 앱 프로덕션 배포는 완료했으나 Supabase Free 기본 provider가 OTP 템플릿을 막아 코드 이메일 로그인을 아직 실기기에서 끝까지 검수할 수 없다.
+7. [ ] iPhone PWA에서 코드 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다. 앱과 SMTP/OTP 템플릿 설정은 완료됐고 실기기 검수만 남았다.
 8. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
 
 ## 2026-12-14 진행 기록
@@ -44,6 +44,11 @@ updated: 2026-12-15
 - `npm run test:e2e` 7/7, `npm run lint`, `npm run typecheck`, `npm run build` 통과. Supabase Auth config diff에서 변경 범위가 로그인 템플릿뿐임을 확인했다. `supabase config push`는 Free 프로젝트의 기본 이메일 provider가 `auth.email_templates` entitlement를 요구해 HTTP 400으로 거부됐다. 유료 플랜으로 올리지 않으며, custom SMTP는 제공자와 비용 승인 전 보류한다.
 - 커밋 `e78b3bb`를 Netlify CLI로 production에 직접 배포했다. GitHub `main` push는 현재 인증 사용자 `longtou-2024`에 저장소 쓰기 권한이 없어 403으로 거부됐다. 배포 URL에서 `/login`, `/manifest.webmanifest`, `/sw.js`가 모두 HTTP 200이다.
 - 숫자 OTP 메일을 받는 실기기 로그인 최종 검수는 SMTP 설정 후 가능하다.
+- 사용자는 도메인 구매나 Supabase 유료 플랜보다 무료 대안을 원한다. 전용 Gmail SMTP를 소규모 시험용으로 선택했다. Supabase Free 프로젝트에서 custom SMTP 설정은 허용되며, Gmail 앱 비밀번호 생성과 Supabase SMTP 입력은 소유자가 직접 해야 한다. 로그인 OTP 템플릿 파일은 저장소에 준비되어 있다.
+- 소유자가 전용 Gmail 계정과 Supabase custom SMTP 설정을 완료했다. `supabase config push`에서 Magic Link/OTP subject와 content 2개만 갱신했고, 이후 `supabase config diff`에서 update 0건을 확인했다. Invite User 템플릿은 변경하지 않았다. OTP 실제 수신은 아직 실기기에서 확인하지 않았다.
+- 첫 실기기 코드 요청은 Gmail SMTP `535 5.7.8 Username and Password not accepted`로 실패했다. 초대 여부 오류가 아니라 SMTP 인증 실패였다. 이후 Supabase SMTP 자격 증명 조정 후 사용자가 로그인 성공을 확인했다. 비밀번호 값은 로그/문서에 저장하지 않는다.
+- 실기기에서 OTP 메일 수신 및 코드 로그인이 성공했다. 푸시 구독·예약 이벤트 실제 수신 검수는 계속 남아 있다.
+- 푸시 설정을 켠 뒤 다시 `꺼짐`으로 보인다는 보고가 있었다. `push_subscriptions`에서 테스트 계정의 구독 레코드가 없고 Postgres 로그에 `invalid regular expression: invalid repetition count(s)`가 남아 원인을 확인했다. 저장 함수의 `{20,256}` 범위가 정규식 한도를 넘어 유효한 P-256 키 검증이 실패했다. migration `20261215000100_fix_push_subscription_key_validation.sql`을 적용해 범위 검사를 `char_length`와 단순 문자 집합 검사로 분리했다. 사용자가 같은 홈 화면 PWA에서 알림 켜기를 다시 시도한 뒤 화면 성공 및 DB 구독 레코드 저장을 확인했다. 실제 푸시 수신은 테스트 예약으로 검증해야 한다.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.
