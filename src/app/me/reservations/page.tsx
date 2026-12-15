@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { cancelMyBooking } from "@/app/actions/booking";
 import { NavigationLink } from "@/app/ui/navigation-link";
+import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -82,7 +83,10 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
           <h1>내 예약</h1>
           <p className="intro-copy">다가오는 수업과 예약 기록을 확인하세요.</p>
         </div>
-        <NavigationLink className="secondary-button button-link" href="/" pendingLabel="시간표 불러오는 중…">시간표로 돌아가기</NavigationLink>
+        <div className="home-actions">
+          <NavigationLink className="secondary-button button-link" href="/" pendingLabel="시간표 불러오는 중…">시간표로 돌아가기</NavigationLink>
+          <LogoutButton />
+        </div>
       </div>
       {result && messages[result] ? <p className="result-message" role="status">{messages[result]}</p> : null}
       {error ? <p className="schedule-message error" role="alert">예약을 불러오지 못했습니다.</p> : null}

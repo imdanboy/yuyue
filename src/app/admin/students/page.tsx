@@ -1,6 +1,7 @@
 import { setStudentStatus } from "@/app/actions/admin";
 import { InviteForm } from "@/app/admin/students/invite-form";
 import { NavigationLink } from "@/app/ui/navigation-link";
+import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import { requireActiveAdmin } from "@/lib/admin-page";
 
@@ -17,7 +18,10 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
     <section className="schedule-page admin-page">
       <div className="schedule-heading">
         <div><p className="eyebrow">STUDENT ACCESS</p><h1>수강생 관리</h1><p className="intro-copy">초대 링크를 발급하고 계정 접근을 관리합니다.</p></div>
-        <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 홈 여는 중…">원장 홈</NavigationLink>
+        <div className="admin-nav">
+          <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 홈 여는 중…">원장 홈</NavigationLink>
+          <LogoutButton />
+        </div>
       </div>
       {result === "updated" ? <p className="result-message" role="status">수강생 상태를 변경했습니다.</p> : null}
       {result && result !== "updated" ? <p className="result-message error" role="alert">요청을 처리하지 못했습니다.</p> : null}

@@ -1,5 +1,6 @@
 import { resolveBooking } from "@/app/actions/admin";
 import { NavigationLink } from "@/app/ui/navigation-link";
+import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
 import { requireActiveAdmin } from "@/lib/admin-page";
@@ -44,6 +45,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div className="admin-nav">
           <NavigationLink className="secondary-button button-link" href="/admin/slots">슬롯 관리</NavigationLink>
           <NavigationLink className="secondary-button button-link" href="/admin/students">수강생</NavigationLink>
+          <LogoutButton />
         </div>
       </div>
       {result && messages[result] ? <p className="result-message" role="status">{messages[result]}</p> : null}

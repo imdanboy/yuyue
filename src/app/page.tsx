@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { bookSlot } from "@/app/actions/booking";
-import { signOut } from "@/app/actions/auth";
 import { NavigationLink } from "@/app/ui/navigation-link";
+import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import {
   formatSlotDate,
@@ -100,9 +100,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <NavigationLink className="secondary-button button-link" href="/settings" pendingLabel="설정 화면 여는 중…">알림 설정</NavigationLink>
             </>
           )}
-          <form action={signOut}>
-            <SubmitButton className="secondary-button" pendingText="로그아웃 중…">로그아웃</SubmitButton>
-          </form>
+          <LogoutButton />
         </div>
       </div>
 

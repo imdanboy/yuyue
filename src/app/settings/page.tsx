@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NotificationSettings } from "@/app/settings/notification-settings";
 import { NavigationLink } from "@/app/ui/navigation-link";
+import { LogoutButton } from "@/app/ui/logout-button";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "알림 설정" };
@@ -30,7 +31,10 @@ export default async function SettingsPage() {
           <h1>알림 설정</h1>
           <p className="intro-copy">이 기기에서 수업 알림을 받을지 선택하세요.</p>
         </div>
-        <NavigationLink className="secondary-button button-link" href="/" pendingLabel="시간표 불러오는 중…">시간표로 돌아가기</NavigationLink>
+        <div className="home-actions">
+          <NavigationLink className="secondary-button button-link" href="/" pendingLabel="시간표 불러오는 중…">시간표로 돌아가기</NavigationLink>
+          <LogoutButton />
+        </div>
       </div>
       <section className="admin-card notification-settings-card" aria-labelledby="push-settings-title">
         <div className="admin-card-heading">

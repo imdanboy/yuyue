@@ -1,5 +1,6 @@
 import { createSlot, setSlotStatus } from "@/app/actions/admin";
 import { NavigationLink } from "@/app/ui/navigation-link";
+import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
 import { requireActiveAdmin } from "@/lib/admin-page";
@@ -26,7 +27,10 @@ export default async function AdminSlotsPage({ searchParams }: { searchParams: P
     <section className="schedule-page admin-page">
       <div className="schedule-heading">
         <div><p className="eyebrow">SCHEDULE SETTINGS</p><h1>슬롯 관리</h1><p className="intro-copy">개별 수업 시간을 만들고 예약을 열거나 마감합니다.</p></div>
-        <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 화면 여는 중…">원장 홈</NavigationLink>
+        <div className="admin-nav">
+          <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 화면 여는 중…">원장 홈</NavigationLink>
+          <LogoutButton />
+        </div>
       </div>
       {result && messages[result] ? <p className={`result-message ${result === "overlap" || result === "past" || result === "invalid" || result === "error" ? "error" : ""}`} role="status">{messages[result]}</p> : null}
       <section className="admin-card" aria-labelledby="create-slot-title">
