@@ -24,7 +24,7 @@ updated: 2026-12-15
 3. [x] HTTPS URL에 맞춰 앱 환경변수와 Supabase Auth Site URL/redirect allowlist를 설정한다. Netlify 앱 URL과 Supabase callback 경로가 배포 도메인으로 설정됐다.
 4. [x] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다. 2026-12-14 Supabase read-only query에서 선생님 `admin/active`, 학생 `student/active` 확인.
 5. [x] 소유자가 앱 전용 Gmail 계정을 만들고 2단계 인증 및 앱 비밀번호를 설정한 뒤, Supabase Auth SMTP에 연결했다. Supabase Free의 `Magic Link or OTP` 템플릿에 `{{ .Token }}` 본문과 `yuyue 로그인 코드` 제목을 적용했다. `Invite User` 템플릿은 변경하지 않았다.
-6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 사용자 요청으로 Netlify production에 직접 배포했다. 현재 GitHub CLI 계정의 저장소 쓰기 권한 문제로 `main` push는 거부되어 원격 브랜치는 이전 커밋 상태다.
+6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 관련 앱 변경사항을 GitHub `main`에 push하고 Netlify Git 연동 production 배포까지 확인했다.
 7. [ ] iPhone PWA에서 코드 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다. OTP 로그인, 알림 구독, 예약 확정 푸시 수신은 실기기에서 확인했다. 취소/승인/리마인더 푸시와 구독 해제는 남아 있다.
 8. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
 
@@ -52,6 +52,7 @@ updated: 2026-12-15
 - 사용자의 반응성 요청에 따라 경로 이동 링크와 Server Action 버튼에 즉시 대기 문구/스피너를 추가하고 `/settings`, `/me/reservations` 및 전체 경로에 로딩 화면을 넣었다. `npm run lint`, `npm run typecheck`, `npm run test:e2e` 8/8, `npm run build` 통과. `7a072ff`를 Netlify CLI로 production에 배포했으며 `/login`, `/settings`, `/me/reservations`, `/sw.js`가 HTTP 200이다.
 - 원장 계정 로그아웃이 원장 홈에만 있던 문제를 해결했다. 로그아웃 버튼을 원장 관리 화면 및 내 예약/알림 설정 화면에 추가했고, `25477d3`를 Netlify CLI로 production에 배포했다. 관련 경로 HTTP 200 확인.
 - 사용자가 iPhone PWA에서 `수업 예약이 확정됐어요` 푸시를 실제로 받았다고 확인했다. 예약 확정 알림의 end-to-end 실기기 검수가 완료됐으며, 해당 예약의 1시간 전 알림은 스케줄 대기 중이다.
+- 사용자가 GitHub 계정 `imdanboy` 사용을 지정했다. 해당 계정으로 `70ba118..97a3728` 변경사항을 `origin/main`에 push했고, Netlify production의 Git 연동 배포가 commit `97a37285096b2eab497cf156e1e1db6de2dd1887` 기준 `ready` 상태임을 확인했다.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.
