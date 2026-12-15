@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -24,9 +23,6 @@ export default async function LoginPage({
 
   return (
     <section className="login-card" aria-labelledby="login-title">
-      <Link className="back-link" href="/">
-        <span aria-hidden="true">←</span> 홈으로
-      </Link>
       <p className="eyebrow">INVITED STUDENTS ONLY</p>
       <h1 id="login-title">로그인</h1>
       <p className="intro-copy">

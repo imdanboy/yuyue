@@ -2,14 +2,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const secretKey = process.env.SUPABASE_SECRET_KEY;
 const adminUserId = process.env.YUYUE_ADMIN_USER_ID;
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 const email = process.argv[2]?.trim().toLowerCase() || null;
 const expiresInDays = Number(process.argv[3] ?? "7");
 
-if (!supabaseUrl || !serviceRoleKey || !adminUserId) {
-  console.error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and YUYUE_ADMIN_USER_ID in .env.local.");
+if (!supabaseUrl || !secretKey || !adminUserId) {
+  console.error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, and YUYUE_ADMIN_USER_ID in .env.local.");
   process.exit(1);
 }
 
@@ -26,7 +26,7 @@ if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 const token = randomBytes(32).toString("base64url");
 const tokenHash = createHash("sha256").update(token, "utf8").digest("hex");
 const expiresAt = new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000).toISOString();
-const supabase = createClient(supabaseUrl, serviceRoleKey, {
+const supabase = createClient(supabaseUrl, secretKey, {
   auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
 });
 

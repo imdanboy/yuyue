@@ -13,6 +13,7 @@ This is a small, iterative side project: build a booking app, try it in the real
 
 - Implement the requested feature end-to-end where practical: UI, behavior, tests, and necessary docs.
 - Use the project brief and existing decisions as product context. Make reversible implementation choices without asking; call out assumptions in the handoff.
+- Default to the smallest feature set that solves the stated need; keep student and tutor flows simple and avoid adding options or screens without a clear user need.
 - For multi-step work, use `docs/task/YYYYMMDD.md`; small, clearly scoped changes may proceed directly from the user's request.
 - Keep `STATE.md` as a concise current snapshot, not a diary. Record durable product or architecture decisions in `docs/wiki/decision-log.md`; put session details in task notes/reports as appropriate.
 - When finished, report what changed, how it was checked, known gaps, and update `STATE.md` if the current state or next action changed.

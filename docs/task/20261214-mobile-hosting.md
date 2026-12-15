@@ -25,8 +25,8 @@ updated: 2026-12-15
 4. [x] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다. 2026-12-14 Supabase read-only query에서 선생님 `admin/active`, 학생 `student/active` 확인.
 5. [x] 소유자가 앱 전용 Gmail 계정을 만들고 2단계 인증 및 앱 비밀번호를 설정한 뒤, Supabase Auth SMTP에 연결했다. Supabase Free의 `Magic Link or OTP` 템플릿에 `{{ .Token }}` 본문과 `yuyue 로그인 코드` 제목을 적용했다. `Invite User` 템플릿은 변경하지 않았다.
 6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 관련 앱 변경사항을 GitHub `main`에 push하고 Netlify Git 연동 production 배포까지 확인했다.
-7. [ ] iPhone PWA에서 코드 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다. OTP 로그인, 알림 구독, 예약 확정 푸시 수신은 실기기에서 확인했다. 취소/승인/리마인더 푸시와 구독 해제는 남아 있다.
-8. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
+7. [ ] iPhone PWA에서 알림 구독 해제, 취소·승인·리마인더 푸시 실제 수신을 검수한다. OTP 로그인, 알림 구독, 예약 확정 푸시 수신은 확인했다. 나머지 검증은 사용자 요청으로 보류하며, 실제 수업을 기다리지 않고 테스트 슬롯으로 재개할 수 있다.
+8. [x] 유출된 legacy API 키를 폐기한다. push dispatcher를 새 secret API key로 전환·배포하고 legacy anon/service_role 키를 비활성화했다. Netlify는 이미 publishable key를 사용 중이며 service-role 키를 배포하지 않았다.
 
 ## 2026-12-14 진행 기록
 - `npm run build`, `npm run lint`, `npm run typecheck` 성공, `npm run test:e2e` 6/6 통과.
@@ -53,6 +53,11 @@ updated: 2026-12-15
 - 원장 계정 로그아웃이 원장 홈에만 있던 문제를 해결했다. 로그아웃 버튼을 원장 관리 화면 및 내 예약/알림 설정 화면에 추가했고, `25477d3`를 Netlify CLI로 production에 배포했다. 관련 경로 HTTP 200 확인.
 - 사용자가 iPhone PWA에서 `수업 예약이 확정됐어요` 푸시를 실제로 받았다고 확인했다. 예약 확정 알림의 end-to-end 실기기 검수가 완료됐으며, 해당 예약의 1시간 전 알림은 스케줄 대기 중이다.
 - 사용자가 GitHub 계정 `imdanboy` 사용을 지정했다. 해당 계정으로 `70ba118..97a3728` 변경사항을 `origin/main`에 push했고, Netlify production의 Git 연동 배포가 commit `97a37285096b2eab497cf156e1e1db6de2dd1887` 기준 `ready` 상태임을 확인했다.
+- 2026-12-15: Supabase API-key listing command unexpectedly emitted legacy key values even without a reveal flag; treat the legacy keys as compromised. Netlify uses the publishable key, and no service-role key was present in its environment. Updated the Edge Function to use the injected default secret API key, updated local server-side code and `.env.example` to use `SUPABASE_SECRET_KEY`, deployed `dispatch-push` version 2, and disabled the legacy anon/service_role keys through the Management API. A safe read-only probe with the new secret succeeded; `/login` returned HTTP 200 and the dispatcher rejected an invalid cron secret with HTTP 401. Push delivery itself was intentionally not tested.
+- Checks after the source change: `npm run lint`, `npm run typecheck`, `npm run build`, and `git diff --check` passed. Local Deno checking was unavailable because Deno is not installed; Supabase accepted and deployed the function bundle.
+- 2026-12-15: After user approval, deployed the UI/UX first pass directly to Netlify production as deploy `6b2123bae4526dd551d3dba5` (the GitHub `main` branch was not changed). `/login`, `/manifest.webmanifest`, and `/sw.js` returned HTTP 200. Netlify still has no server-side `SUPABASE_SECRET_KEY`; `prepareInviteLogin` needs that key to send invite emails, so new invite acceptance through that action remains unconfigured pending explicit approval to add the elevated secret.
+- 2026-12-15: After further user feedback and redeploy approval, fixed the loading-state label, changed the week date picker to a horizontally scrollable no-wrap strip that centers the selected date, and moved app tabs to a sticky top position so Netlify's injected bottom badge does not cover them. Deployed directly to production as `6b2127204610b52d907e0c0e`; `/login`, `/manifest.webmanifest`, and `/sw.js` returned HTTP 200. GitHub `main` remains unchanged.
+- 2026-12-15 credit review: Netlify API shows 10 successful `production` deploys for `yuyue` from 2026-12-14 through 2026-12-15 in the 2026-12-14—2027-01-13 billing cycle. At 15 credits each, these account for 150 credits (half of the 300-credit Free allowance). This includes two docs-only Git-backed production deploys and repeated direct production deploys for incremental UI changes. Local `npm run build` does not incur Netlify credits; deploy previews/branch deploys have no 15-credit production-deploy charge. The remaining team-level usage, if the email reports more than 150, must be checked in Netlify **Usage & billing → Credit usage breakdown / Account usage insights**. Batch changes and use local/preview review before the next production deploy; Free is a hard limit with no auto-recharge.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.

@@ -1,6 +1,7 @@
 import { setStudentStatus } from "@/app/actions/admin";
 import { InviteForm } from "@/app/admin/students/invite-form";
-import { NavigationLink } from "@/app/ui/navigation-link";
+import { AppNavigation } from "@/app/ui/app-navigation";
+import { ConfirmSubmitButton } from "@/app/ui/confirm-submit-button";
 import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import { requireActiveAdmin } from "@/lib/admin-page";
@@ -18,11 +19,9 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
     <section className="schedule-page admin-page">
       <div className="schedule-heading">
         <div><p className="eyebrow">STUDENT ACCESS</p><h1>수강생 관리</h1><p className="intro-copy">초대 링크를 발급하고 계정 접근을 관리합니다.</p></div>
-        <div className="admin-nav">
-          <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 홈 여는 중…">원장 홈</NavigationLink>
-          <LogoutButton />
-        </div>
+        <LogoutButton className="secondary-button page-logout" />
       </div>
+      <AppNavigation role="admin" active="students" />
       {result === "updated" ? <p className="result-message" role="status">수강생 상태를 변경했습니다.</p> : null}
       {result && result !== "updated" ? <p className="result-message error" role="alert">요청을 처리하지 못했습니다.</p> : null}
       <section className="admin-card" aria-labelledby="invite-title">
@@ -40,9 +39,20 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
                   <span className={`status-pill ${student.status === "active" ? "status-confirmed" : "status-cancelled"}`}>{student.status === "active" ? "이용 중" : "정지됨"}</span>
                   <form action={setStudentStatus}>
                     <input type="hidden" name="studentId" value={student.id} />
-                    <SubmitButton className={`text-button ${student.status === "active" ? "danger-text" : ""}`} pendingText="변경 중…" name="status" value={student.status === "active" ? "suspended" : "active"}>
-                      {student.status === "active" ? "정지" : "재활성화"}
-                    </SubmitButton>
+                     {student.status === "active" ? (
+                       <ConfirmSubmitButton
+                         className="text-button danger-text"
+                         pendingText="정지 중…"
+                         confirmPrompt="수강생을 정지할까요?"
+                         confirmLabel="정지 확인"
+                         name="status"
+                         value="suspended"
+                       >정지</ConfirmSubmitButton>
+                     ) : (
+                       <SubmitButton className="text-button" pendingText="변경 중…" name="status" value="active">
+                         재활성화
+                       </SubmitButton>
+                     )}
                   </form>
                 </div>
               </li>

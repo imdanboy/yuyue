@@ -1,24 +1,21 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { useState, type ReactNode } from "react";
+import type { AriaAttributes, ReactNode } from "react";
 
 function NavigationLinkContent({
   children,
   pendingLabel,
-  navigationStarted,
 }: {
   children: ReactNode;
   pendingLabel: string;
-  navigationStarted: boolean;
 }) {
   const { pending } = useLinkStatus();
-  const isPending = pending || navigationStarted;
 
   return (
-    <span className="navigation-link-content" aria-busy={isPending}>
-      <span aria-live="polite">{isPending ? pendingLabel : children}</span>
-      <span className="inline-spinner" data-pending={isPending} aria-hidden="true" />
+    <span className="navigation-link-content" aria-busy={pending}>
+      <span aria-live="polite">{pending ? pendingLabel : children}</span>
+      <span className="inline-spinner" data-pending={pending} aria-hidden="true" />
     </span>
   );
 }
@@ -28,23 +25,24 @@ export function NavigationLink({
   className,
   children,
   pendingLabel = "화면 여는 중…",
+  ariaCurrent,
+  ariaLabel,
 }: {
   href: string;
   className?: string;
   children: ReactNode;
   pendingLabel?: string;
+  ariaCurrent?: AriaAttributes["aria-current"];
+  ariaLabel?: string;
 }) {
-  const [navigationStarted, setNavigationStarted] = useState(false);
-
   return (
     <Link
       href={href}
       className={className}
-      onNavigate={() => setNavigationStarted(true)}
+      aria-current={ariaCurrent}
+      aria-label={ariaLabel}
     >
-      <NavigationLinkContent pendingLabel={pendingLabel} navigationStarted={navigationStarted}>
-        {children}
-      </NavigationLinkContent>
+      <NavigationLinkContent pendingLabel={pendingLabel}>{children}</NavigationLinkContent>
     </Link>
   );
 }

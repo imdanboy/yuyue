@@ -125,6 +125,18 @@ test("private settings page redirects unauthenticated visitors", async ({ page }
   await expect(page).toHaveURL(/\/login/);
 });
 
+test("login layout fits a narrow mobile viewport without a dead-end home link", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/login");
+
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  await expect(page.getByRole("link", { name: /홈으로/ })).toHaveCount(0);
+});
+
 test("push subscription API rejects malformed endpoints", async ({ request }) => {
   const response = await request.post("/api/push/subscriptions", {
     data: { endpoint: "http://not-a-push-service.invalid", keys: { p256dh: "bad", auth: "bad" } },

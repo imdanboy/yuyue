@@ -1,5 +1,5 @@
 import { createSlot, setSlotStatus } from "@/app/actions/admin";
-import { NavigationLink } from "@/app/ui/navigation-link";
+import { AppNavigation } from "@/app/ui/app-navigation";
 import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
@@ -22,16 +22,38 @@ export default async function AdminSlotsPage({ searchParams }: { searchParams: P
     supabase.from("slots").select("id, starts_at, duration_min, capacity, approval_mode, status, note").order("starts_at", { ascending: true }),
     searchParams,
   ]);
+  const now = new Date().getTime();
+  const upcomingSlots = (slots ?? [])
+    .filter((slot) => new Date(slot.starts_at).getTime() >= now)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const pastSlots = (slots ?? [])
+    .filter((slot) => new Date(slot.starts_at).getTime() < now)
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  const renderSlot = (slot: NonNullable<typeof slots>[number]) => (
+    <li className="admin-list-item" key={slot.id}>
+      <div>
+        <strong>{formatSlotDate(getSeoulDateKeyForInstant(slot.starts_at))} · {formatSlotTime(slot.starts_at)}</strong>
+        <p>{slot.duration_min}분 · 정원 {slot.capacity}명 · {slot.approval_mode === "instant" ? "즉시 확정" : "원장 승인"}{slot.note ? ` · ${slot.note}` : ""}</p>
+      </div>
+      <div className="reservation-actions">
+        <span className={`status-pill ${slot.status === "open" ? "status-confirmed" : "status-cancelled"}`}>{slot.status === "open" ? "예약 열림" : "마감"}</span>
+        <form action={setSlotStatus}>
+          <input type="hidden" name="slotId" value={slot.id} />
+          <SubmitButton className="text-button" pendingText="변경 중…" name="status" value={slot.status === "open" ? "closed" : "open"}>
+            {slot.status === "open" ? "마감하기" : "다시 열기"}
+          </SubmitButton>
+        </form>
+      </div>
+    </li>
+  );
 
   return (
     <section className="schedule-page admin-page">
       <div className="schedule-heading">
         <div><p className="eyebrow">SCHEDULE SETTINGS</p><h1>슬롯 관리</h1><p className="intro-copy">개별 수업 시간을 만들고 예약을 열거나 마감합니다.</p></div>
-        <div className="admin-nav">
-          <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 화면 여는 중…">원장 홈</NavigationLink>
-          <LogoutButton />
-        </div>
+        <LogoutButton className="secondary-button page-logout" />
       </div>
+      <AppNavigation role="admin" active="slots" />
       {result && messages[result] ? <p className={`result-message ${result === "overlap" || result === "past" || result === "invalid" || result === "error" ? "error" : ""}`} role="status">{messages[result]}</p> : null}
       <section className="admin-card" aria-labelledby="create-slot-title">
         <div className="admin-card-heading"><div><p className="eyebrow">NEW LESSON</p><h2 id="create-slot-title">새 슬롯 만들기</h2></div></div>
@@ -45,30 +67,21 @@ export default async function AdminSlotsPage({ searchParams }: { searchParams: P
           <SubmitButton className="primary-button" pendingText="만드는 중…">슬롯 만들기</SubmitButton>
         </form>
       </section>
-      <section className="admin-card" aria-labelledby="slots-title">
-        <div className="admin-card-heading"><div><p className="eyebrow">ALL SLOTS</p><h2 id="slots-title">수업 일정</h2></div></div>
-        {error ? <p className="schedule-message error" role="alert">슬롯을 불러오지 못했습니다.</p> : slots?.length ? (
-          <ul className="admin-list">
-            {slots.map((slot) => (
-              <li className="admin-list-item" key={slot.id}>
-                <div>
-                  <strong>{formatSlotDate(getSeoulDateKeyForInstant(slot.starts_at))} · {formatSlotTime(slot.starts_at)}</strong>
-                  <p>{slot.duration_min}분 · 정원 {slot.capacity}명 · {slot.approval_mode === "instant" ? "즉시 확정" : "원장 승인"}{slot.note ? ` · ${slot.note}` : ""}</p>
-                </div>
-                <div className="reservation-actions">
-                  <span className={`status-pill ${slot.status === "open" ? "status-confirmed" : "status-cancelled"}`}>{slot.status === "open" ? "예약 열림" : "마감"}</span>
-                  <form action={setSlotStatus}>
-                    <input type="hidden" name="slotId" value={slot.id} />
-                    <SubmitButton className="text-button" pendingText="변경 중…" name="status" value={slot.status === "open" ? "closed" : "open"}>
-                      {slot.status === "open" ? "마감하기" : "다시 열기"}
-                    </SubmitButton>
-                  </form>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="schedule-message">등록된 슬롯이 없습니다.</p>}
+      <section className="admin-card" aria-labelledby="upcoming-slots-title">
+        <div className="admin-card-heading"><div><p className="eyebrow">UPCOMING</p><h2 id="upcoming-slots-title">다가오는 수업</h2></div></div>
+        {error ? <p className="schedule-message error" role="alert">슬롯을 불러오지 못했습니다.</p> : upcomingSlots.length ? (
+          <ul className="admin-list">{upcomingSlots.map(renderSlot)}</ul>
+        ) : <p className="schedule-message">예정된 수업이 없습니다. 위에서 새 수업 시간을 만들어 주세요.</p>}
       </section>
+      {pastSlots.length ? (
+        <details className="admin-card past-slots">
+          <summary className="admin-card-heading">
+            <span><span className="eyebrow">HISTORY</span><strong>지난 수업 {pastSlots.length}개</strong></span>
+            <span aria-hidden="true">⌄</span>
+          </summary>
+          <ul className="admin-list">{pastSlots.map(renderSlot)}</ul>
+        </details>
+      ) : null}
     </section>
   );
 }

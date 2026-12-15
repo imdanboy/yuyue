@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { cancelMyBooking } from "@/app/actions/booking";
+import { AppNavigation } from "@/app/ui/app-navigation";
+import { ConfirmSubmitButton } from "@/app/ui/confirm-submit-button";
 import { NavigationLink } from "@/app/ui/navigation-link";
-import { LogoutButton } from "@/app/ui/logout-button";
-import { SubmitButton } from "@/app/ui/submit-button";
 import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -39,7 +39,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
   const now = new Date().getTime();
   const upcoming = (bookings ?? []).filter((booking) => {
     const slot = slotById.get(booking.slot_id);
-    return slot && new Date(slot.starts_at).getTime() >= now;
+    return booking.status !== "cancelled" && slot && new Date(slot.starts_at).getTime() >= now;
   }).sort((a, b) => {
     const aTime = slotById.get(a.slot_id)?.starts_at ?? "";
     const bTime = slotById.get(b.slot_id)?.starts_at ?? "";
@@ -47,8 +47,9 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
   });
   const past = (bookings ?? []).filter((booking) => {
     const slot = slotById.get(booking.slot_id);
-    return !slot || new Date(slot.starts_at).getTime() < now;
+    return booking.status !== "cancelled" && (!slot || new Date(slot.starts_at).getTime() < now);
   });
+  const cancelled = (bookings ?? []).filter((booking) => booking.status === "cancelled");
   const renderBooking = (booking: NonNullable<typeof bookings>[number]) => {
     const slot = slotById.get(booking.slot_id);
     if (!slot) return null;
@@ -67,7 +68,14 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
           {canCancel ? (
             <form action={cancelMyBooking}>
               <input type="hidden" name="bookingId" value={booking.id} />
-              <SubmitButton className="text-button danger-text" pendingText="취소 중…">취소</SubmitButton>
+              <ConfirmSubmitButton
+                className="text-button danger-text"
+                pendingText="취소 중…"
+                confirmPrompt="예약을 취소할까요?"
+                confirmLabel="취소 확인"
+              >
+                취소
+              </ConfirmSubmitButton>
             </form>
           ) : null}
         </div>
@@ -76,24 +84,27 @@ export default async function MyReservationsPage({ searchParams }: PageProps) {
   };
 
   return (
-    <section className="schedule-page admin-page">
+    <section className="schedule-page admin-page student-page">
       <div className="schedule-heading">
         <div>
           <p className="eyebrow">MY LESSONS</p>
           <h1>내 예약</h1>
           <p className="intro-copy">다가오는 수업과 예약 기록을 확인하세요.</p>
         </div>
-        <div className="home-actions">
-          <NavigationLink className="secondary-button button-link" href="/" pendingLabel="시간표 불러오는 중…">시간표로 돌아가기</NavigationLink>
-          <LogoutButton />
-        </div>
       </div>
+      <AppNavigation role="student" active="reservations" />
       {result && messages[result] ? <p className="result-message" role="status">{messages[result]}</p> : null}
       {error ? <p className="schedule-message error" role="alert">예약을 불러오지 못했습니다.</p> : null}
       <section className="admin-card" aria-labelledby="upcoming-title">
         <div className="admin-card-heading"><div><p className="eyebrow">UPCOMING</p><h2 id="upcoming-title">다가오는 예약</h2></div></div>
         {upcoming.length ? <ul className="admin-list">{upcoming.map(renderBooking)}</ul> : <p className="schedule-message">다가오는 예약이 없습니다. <NavigationLink href="/" pendingLabel="시간표 불러오는 중…">시간표</NavigationLink>에서 수업을 예약해 보세요.</p>}
       </section>
+      {cancelled.length ? (
+        <section className="admin-card" aria-labelledby="cancelled-title">
+          <div className="admin-card-heading"><div><p className="eyebrow">CANCELLED</p><h2 id="cancelled-title">취소된 예약</h2></div></div>
+          <ul className="admin-list">{cancelled.map(renderBooking)}</ul>
+        </section>
+      ) : null}
       {past.length ? (
         <section className="admin-card" aria-labelledby="history-title">
           <div className="admin-card-heading"><div><p className="eyebrow">HISTORY</p><h2 id="history-title">지난 예약</h2></div></div>

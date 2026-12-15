@@ -96,6 +96,15 @@ export function formatSlotDate(dateKey: string) {
   }).format(date);
 }
 
+export function formatSlotWeekday(dateKey: string) {
+  const date = parseDateKey(dateKey);
+  if (!date) return "";
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "UTC",
+    weekday: "short",
+  }).format(date);
+}
+
 export function formatWeekLabel(weekStartKey: string, weekEndKey: string) {
   const start = parseDateKey(weekStartKey);
   const end = parseDateKey(weekEndKey);

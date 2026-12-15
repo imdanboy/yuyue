@@ -28,6 +28,6 @@ For each task, stop and report when its agreed acceptance criteria are met and r
 ## Constraints
 
 - Use the project brief as the initial product-policy source; record later durable decisions in `docs/wiki/decision-log.md`.
-- Favor a small, usable implementation that can be tried by the tutor and students over speculative generalization.
+- Provide only the minimum features users need. Prefer a simple, direct booking flow over extra options, menus, or speculative generalization.
 - Keep user-facing behavior and data-access rules consistent. UI hiding alone is not authorization; follow the brief's database/RLS requirement.
 - No automatic commit, push, or deployment. Each requires explicit user approval.
