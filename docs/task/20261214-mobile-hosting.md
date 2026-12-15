@@ -5,7 +5,7 @@ description: Next.js 앱에 고정 HTTPS 주소를 제공하고 실제 모바일
 tags: [task, hosting, mobile, pwa, push]
 aliases: []
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # 2026-12-14 — HTTPS 호스팅·모바일 PWA 검수
@@ -23,7 +23,7 @@ updated: 2026-12-14
 2. [x] Netlify Free는 1개월 체험판이 아니다: 팀 플랜 `Free`, 월 300 크레딧 hard limit, 자동 충전 없음. 기존 사이트가 없었고 소규모 교습소 트래픽은 Free 한도 내에서 시작하는 것으로 판단했다. 프로덕션 배포 1회는 15 크레딧이며, 초과 시 사이트가 중지되므로 usage dashboard를 모니터링하고 유료 전환하지 않는다.
 3. [x] HTTPS URL에 맞춰 앱 환경변수와 Supabase Auth Site URL/redirect allowlist를 설정한다. Netlify 앱 URL과 Supabase callback 경로가 배포 도메인으로 설정됐다.
 4. [x] 제공된 두 테스트 계정이 각각 active admin/student인지 읽기 전용으로 확인한다. 2026-12-14 Supabase read-only query에서 선생님 `admin/active`, 학생 `student/active` 확인.
-5. [ ] Supabase `Magic Link or OTP` 이메일 템플릿에 `{{ .Token }}`을 넣어 코드가 보이도록 설정한다. `Invite User` 템플릿은 초대 수락 링크용이므로 변경하지 않는다.
+5. [ ] Supabase `Magic Link or OTP` 이메일 템플릿에 `{{ .Token }}`을 넣어 코드가 보이도록 설정한다. `Invite User` 템플릿은 초대 수락 링크용이므로 변경하지 않는다. 현재 Free 프로젝트의 기본 이메일 발송기는 템플릿 수정을 허용하지 않는다. 유료 플랜 또는 SMTP 설정이 필요하나 SMTP 제공자/비용 결정 전에는 진행하지 않는다.
 6. [x] 기존 회원 OTP 코드 로그인 UI·검증을 구현하고 자동 테스트했다. 사용자 승인에 따라 main에 커밋/푸시하며, Netlify 자동 배포 상태는 푸시 후 확인한다.
 7. [ ] 템플릿 설정 및 배포 확인 후 iPhone PWA 로그인, 알림 구독/해제, 예약·승인·취소 푸시 실제 수신을 검수한다.
 8. [ ] 검수 후 legacy `service_role` 자격 증명을 교체하고, 사용 중인 호스팅 환경을 새 값으로 갱신한다.
@@ -37,6 +37,12 @@ updated: 2026-12-14
 - iOS PWA에서 이메일 링크가 Chrome으로 열려 PKCE 컨텍스트가 갈라지는 문제를 피하도록, 기존 회원 로그인 UI를 8자리 이메일 OTP 코드 요청/앱 내 검증으로 변경했다. `shouldCreateUser: false`와 초대 전용 정책은 유지하며 코드 입력값은 저장하지 않는다. 코드는 승인받아 커밋/푸시하며, Supabase 로그인 이메일 템플릿에 `{{ .Token }}` 설정이 필요하다.
 - 프로젝트가 팀 기본값에 따라 private로 생성됐으나 사용자가 Production 공개 및 Deploy Previews 비공개 설정을 저장했다. `/login`, `/manifest.webmanifest`, `/sw.js`가 200이고 manifest는 `standalone` PWA 설정을 제공한다. `/`는 비로그인 사용자를 로그인 화면으로 리다이렉트한다.
 - 실제 모바일 기기에서 로그인/푸시 검수는 OTP 템플릿 설정 및 코드 배포 확인 후 수행한다. legacy `service_role` 교체도 요청한 순서대로 아직 수행하지 않았다.
+
+## 2026-12-15 이어서 진행
+- 메일 앱으로 전환하거나 PWA 화면이 다시 열려도 인증 흐름을 이어가도록 이메일과 코드 입력 단계만 `sessionStorage`에 임시 보존한다. OTP 값은 앱 상태/저장소에 기록하지 않는다.
+- 코드 입력 화면에 현재 이메일, 코드 재전송, 입력 오류 시 기존 코드 보존을 추가했다. 모바일 입력 자동완성과 터치 타깃을 보강했다.
+- `npm run test:e2e` 7/7, `npm run lint`, `npm run typecheck`, `npm run build` 통과. Supabase Auth config diff에서 변경 범위가 로그인 템플릿뿐임을 확인했다. `supabase config push`는 Free 프로젝트의 기본 이메일 provider가 `auth.email_templates` entitlement를 요구해 HTTP 400으로 거부됐다. 유료 플랜으로 올리지 않으며, custom SMTP는 제공자와 비용 승인 전 보류한다.
+- 앱 코드 배포와 실기기 검수는 별개로 진행할 수 있지만, 숫자 OTP 메일을 받는 최종 검수는 SMTP 설정 후 가능하다.
 
 ## 완료 기준
 - 학생이 HTTPS 호스트에서 PWA를 설치하고 로그인할 수 있다.

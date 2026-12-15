@@ -674,6 +674,11 @@ h1 {
   margin-top: 28px;
 }
 
+.auth-form .intro-copy {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
 .auth-form label {
   color: #46544a;
   font-size: 13px;
@@ -714,6 +719,7 @@ h1 {
 
 .auth-secondary {
   width: fit-content;
+  min-height: 44px;
   padding: 8px 0;
   border: 0;
   color: var(--muted);
@@ -872,6 +878,16 @@ h1 {
 
   .login-card {
     padding: 34px 26px 38px;
+  }
+
+  .auth-form input {
+    min-height: 52px;
+    font-size: 16px;
+  }
+
+  .login-card .auth-submit {
+    width: 100%;
+    justify-content: center;
   }
 }
 

@@ -1,4 +1,4 @@
-# Project state — 2026-12-14
+# Project state — 2026-12-15
 
 *Research Harness: RESEARCH / AGENTS / STATE.*
 *harness: v1 (2026-11-26) — `/research-harness`*
@@ -10,7 +10,7 @@
 - Repository initialized and first commit pushed to `origin/main`.
 - Product brief is available in the repository at [docs/wiki/project-brief.md](docs/wiki/project-brief.md), copied from the home wiki note.
 - Product policies and MVP scope are documented. The Next.js app foundation and invite-only auth/RLS implementation are in place; the user has verified invitation email acceptance and `student/active` profile creation.
-- PWA installation, student push settings, protected subscription storage, notification queue, Edge Function, VAPID secrets, Vault secret, and one-minute Cron are configured. Edge dispatch and Cron returned HTTP 200; production build, lint, typecheck, and six Playwright PWA/login smoke tests pass. Both provided accounts were read-only verified as active admin/student. Netlify Free production deploy is published from GitHub `main`; Supabase redirects are configured, production is public, and previews are private. An iOS-friendly email-code login is implemented locally but not deployed; the Supabase OTP email template still needs configuration. Actual student/device delivery remains unverified.
+- PWA installation, student push settings, protected subscription storage, notification queue, Edge Function, VAPID secrets, Vault secret, and one-minute Cron are configured. Edge dispatch and Cron returned HTTP 200; production build, lint, typecheck, and seven Playwright PWA/login smoke tests pass. Both provided accounts were read-only verified as active admin/student. Netlify Free production deploy is published from GitHub `main`; Supabase redirects are configured, production is public, and previews are private. An iOS-friendly email-code login with resumable code entry and resend is implemented locally but not yet deployed. Supabase Free with its default email provider blocks OTP template edits; the template must be configured after a custom SMTP/provider decision. Actual student/device delivery remains unverified.
 - The project is intended to be tried in the small tutoring service and improved iteratively from feedback; there is no global numeric success gate or project stop date.
 
 ## Milestones

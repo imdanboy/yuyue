@@ -11,3 +11,7 @@ additional_redirect_urls = [
 
 [auth.email]
 otp_length = 8
+
+[auth.email.template.magic_link]
+subject = "yuyue 로그인 코드"
+content_path = "./supabase/templates/magic_link.html"
