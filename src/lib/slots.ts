@@ -1,5 +1,19 @@
 export const SLOT_TIME_ZONE = "Asia/Seoul";
 
+export type WeeklyAvailability = {
+  weekday: number;
+  is_open: boolean;
+  opens_at: string | null;
+  closes_at: string | null;
+};
+
+export const DEFAULT_WEEKLY_AVAILABILITY: WeeklyAvailability[] = Array.from({ length: 7 }, (_, weekday) => ({
+  weekday,
+  is_open: weekday !== 0,
+  opens_at: weekday === 0 ? null : "09:00",
+  closes_at: weekday === 0 ? null : "20:00",
+}));
+
 const dateKeyPattern = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function parseDateKey(value: string) {

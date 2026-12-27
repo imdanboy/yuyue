@@ -1,6 +1,6 @@
 # yuyue
 
-초대 기반 중국어 교습 예약 앱. 초대 기반 이메일 로그인, 슬롯 조회, 예약/취소, 원장 관리와 PWA 푸시 알림 기능이 구현되어 있습니다. 푸시 발송을 사용하려면 아래 Supabase 함수와 스케줄 설정이 추가로 필요합니다.
+초대 기반 중국어 교습 예약 앱. 학생이 희망 날짜와 60분 수업 시작 시각을 신청하고 선생님이 승인하는 흐름, 운영시간 설정, 예약/취소, PWA 푸시 알림을 제공합니다. 푸시 발송을 사용하려면 아래 Supabase 함수와 스케줄 설정이 추가로 필요합니다.
 
 ## 로컬 실행
 
@@ -32,6 +32,7 @@ npm run test:e2e
 2. Supabase Auth에서 이메일 로그인을 켜고 **새 사용자 공개 가입을 비활성화**합니다. 이메일 확인을 켜고, Site URL을 `http://localhost:3000`으로 지정합니다. Auth URL Configuration의 허용 redirect URL에 `http://localhost:3000/auth/callback`을 등록합니다.
 3. 기본 **Invite user** 템플릿의 `{{ .ConfirmationURL }}`을 유지합니다. 초대 완료 후 Supabase가 콜백 URL의 fragment로 돌려주는 세션을 앱이 처리합니다. 별도 템플릿 편집이나 custom SMTP는 코드상 필수가 아닙니다.
 4. CLI로 프로젝트를 연결한 뒤 `supabase db push --remote`로 `supabase/migrations/`의 migration을 적용합니다. 이미 SQL Editor에서 수동 적용한 프로젝트는 기존 migration 이력을 먼저 `supabase migration repair`로 맞춰야 하며, 확인 없이 `db push`하지 마세요.
+   - 예약 방식 전환 migration `20261227000100_student_time_requests.sql`은 아직 원격에 적용되지 않았습니다. 기존 공개 슬롯을 닫고 예전 슬롯 생성/예약 RPC 권한을 회수하므로, 새 웹앱을 배포할 준비가 될 때까지 적용하지 마세요. 이 작업 중에는 원격 DB를 변경하지 않았습니다.
 5. 원장 Auth 사용자를 Supabase에서 수동으로 만든 뒤 프로필을 시드합니다. `ADMIN_EMAIL`은 실제 원장 이메일로 바꿉니다.
 
    ```sql
@@ -101,22 +102,12 @@ npm run test:e2e
 
 - `/login`: 기존 활성 수강생에게 일회용 이메일 로그인 코드 발송 및 앱 내 검증
 - `/invite/:code`: 유효한 초대 코드로 이메일 인증 후 계정 활성화
-- `/`: 활성 프로필만 접근 가능. 한국 시간 기준 주간 조회, 슬롯 예약, 예약 가능 인원 표시
-- `/me/reservations`: 예약 확인 및 정책에 따른 학생 취소
-- `/admin`, `/admin/slots`, `/admin/students`: 슬롯·예약 관리, 초대 발급, 학생 정지
+- `/`: 활성 학생의 다음 일정과 날짜/시각 수업 신청
+- `/me/reservations`: 대기 신청, 확정 예약, 신청 철회 및 정책에 따른 취소
+- `/admin`: 신청순 요청 검토, 개별/그룹 승인·거절, 확정 수업 관리
+- `/admin/slots`: 요일별 운영시간 및 날짜별 예외
+- `/admin/students`: 초대 발급, 학생 정지
 - `/settings`: 학생 기기별 웹 푸시 알림 구독/해제
 - 초대, 프로필, 슬롯, 예약, 푸시 구독은 Supabase 권한/RLS 및 서버 함수로 보호
 
-슬롯 데이터를 시험하려면 원장 프로필 ID를 사용해 Supabase SQL Editor에서 슬롯 레코드를 추가하세요. 예:
-
-```sql
-insert into public.slots (created_by, starts_at, duration_min, capacity, approval_mode, note)
-values (
-  'ADMIN_PROFILE_UUID',
-  '2026-12-15 10:00:00+09',
-  60,
-  1,
-  'instant',
-  '체험 수업'
-);
-```
+수업 가능 기본시간은 migration에서 월–토 09:00–20:00, 일요일 휴무로 설정됩니다. 선생님은 앱의 `/admin/slots`에서 요일별 기본시간과 날짜별 예외를 수정합니다. 학생 신청은 60분 전체가 운영시간 안에 포함되어야 합니다.

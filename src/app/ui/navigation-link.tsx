@@ -14,8 +14,9 @@ function NavigationLinkContent({
 
   return (
     <span className="navigation-link-content" aria-busy={pending}>
-      <span aria-live="polite">{pending ? pendingLabel : children}</span>
+      {children}
       <span className="inline-spinner" data-pending={pending} aria-hidden="true" />
+      <span className="visually-hidden" aria-live="polite">{pending ? pendingLabel : ""}</span>
     </span>
   );
 }

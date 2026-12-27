@@ -517,6 +517,19 @@ button[aria-busy="true"] {
   background: #edf0e9;
 }
 
+.pending-count-badge {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #815d22;
+  background: #fbf2df;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .text-button {
   min-height: 44px;
   padding: 8px 11px;
@@ -947,6 +960,399 @@ h1 {
   padding-bottom: 44px;
 }
 
+.student-heading {
+  margin: 0 0 14px;
+}
+
+.student-heading h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+
+.next-lesson-card {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 18px;
+  padding: 13px 15px;
+  border: 1px solid #dfe8db;
+  border-radius: 12px;
+  background: #f0f5eb;
+}
+
+.next-lesson-card > span:first-child,
+.next-lesson-card > span:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.next-lesson-card strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.next-lesson-card > span:last-child {
+  grid-column: 2;
+  color: var(--green);
+}
+
+.student-schedule .schedule-toolbar {
+  margin-bottom: 12px;
+}
+
+.student-schedule-label {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.student-slot-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-slot {
+  padding: 14px 16px;
+  border: 1px solid #e1e7dc;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.student-slot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: 14px;
+}
+
+.student-slot-time {
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.student-slot-meta,
+.student-slot-approval {
+  margin: 4px 0 0;
+  color: #536158;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.student-slot-approval {
+  color: var(--muted);
+}
+
+.student-slot-action,
+.student-slot-action form {
+  width: 100%;
+}
+
+.student-slot-action .primary-button {
+  width: 100%;
+  min-height: 46px;
+}
+
+.student-slot-action .slot-status {
+  width: 100%;
+  min-height: 42px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.student-slot-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.booking-feedback {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: #285d3b;
+  background: #edf6ec;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.booking-feedback.is-error {
+  color: #8a332c;
+  background: #fff0ed;
+}
+
+.student-empty-state {
+  padding: 25px 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.student-empty-state p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.student-empty-state span {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.request-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.request-section-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.request-section-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.student-request-form {
+  display: grid;
+  max-width: 560px;
+  gap: 9px;
+}
+
+.student-request-form > label {
+  color: #46544a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.student-request-form input[type="date"],
+.student-request-form input[type="time"] {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 13px;
+  border: 1px solid #dce3d8;
+  border-radius: 11px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.student-request-form input:focus-visible {
+  border-color: #6e8d72;
+  outline: 3px solid rgb(83 120 87 / 12%);
+}
+
+.request-hours-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: -2px 0 4px;
+  color: var(--green);
+  font-size: 13px;
+}
+
+.date-override-note {
+  color: #815d22;
+}
+
+.student-request-form .form-hint {
+  margin: 1px 0 5px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.student-request-form .request-submit {
+  width: 100%;
+  min-height: 50px;
+  font-size: 15px;
+}
+
+.weekly-hours-form {
+  display: grid;
+  gap: 8px;
+}
+
+.weekly-hours-form fieldset,
+.date-override-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.weekly-hours-form fieldset {
+  display: grid;
+  gap: 8px;
+}
+
+.weekly-hours-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(100px, 1fr) auto minmax(100px, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.weekly-hours-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.weekly-hours-day input,
+.date-open-toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+
+.weekly-hours-time input,
+.date-override-form input[type="date"],
+.date-override-form input[type="time"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 8px;
+  border: 1px solid #dce3d8;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.weekly-hours-separator {
+  color: var(--muted);
+}
+
+.weekly-hours-form .primary-button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.date-override-form {
+  display: block;
+}
+
+.date-override-form fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.7fr) minmax(110px, 0.7fr);
+  align-items: end;
+  gap: 14px;
+}
+
+.date-open-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 8px !important;
+  min-height: 44px;
+}
+
+.date-override-form fieldset > button {
+  grid-column: 1 / -1;
+}
+
+.availability-overrides {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-request-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.lesson-request-group {
+  padding-top: 15px;
+  border-top: 1px solid #edf0e9;
+}
+
+.lesson-request-group-heading,
+.lesson-request-student,
+.lesson-request-item,
+.lesson-request-student > div {
+  display: flex;
+  align-items: center;
+}
+
+.lesson-request-group-heading,
+.lesson-request-item {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson-request-group-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.lesson-request-group-heading span,
+.lesson-request-student > div > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lesson-request-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-request-item {
+  padding: 10px 0;
+  border-top: 1px solid #f0f2ed;
+}
+
+.lesson-request-student {
+  min-width: 0;
+  gap: 10px;
+}
+
+.lesson-request-student > div {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.request-order {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--green);
+  background: #edf4e9;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.group-approve-button {
+  min-height: 42px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
 .day-picker {
   display: flex;
   gap: 8px;
@@ -1186,11 +1592,21 @@ h1 {
 
 @media (max-width: 700px) {
   .app-frame {
-    padding: 0 20px;
+    padding: 0 16px;
   }
 
   .site-header {
-    height: 72px;
+    height: 54px;
+    border-bottom: 0;
+  }
+
+  .header-note,
+  .site-footer {
+    display: none;
+  }
+
+  main {
+    place-items: start center;
   }
 
   .welcome-card {
@@ -1199,7 +1615,30 @@ h1 {
   }
 
   .schedule-page {
-    padding: 27px 0 34px;
+    padding: 10px 0 26px;
+  }
+
+  .admin-page .schedule-heading .eyebrow,
+  .admin-page .schedule-heading .intro-copy {
+    display: none;
+  }
+
+  .admin-page .schedule-heading h1 {
+    font-size: 23px;
+  }
+
+  .admin-page .admin-card-heading .eyebrow {
+    display: none;
+  }
+
+  .status-pill {
+    font-size: 12px;
+  }
+
+  .pending-count-badge {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
   }
 
   .schedule-heading {
@@ -1322,10 +1761,12 @@ h1 {
   .day-picker-link {
     min-height: 68px;
     border-radius: 11px;
+    appearance: none;
+    cursor: pointer;
   }
 
   .day-picker-weekday {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .day-picker-link strong {
@@ -1426,6 +1867,325 @@ h1 {
     width: 100%;
     justify-content: center;
   }
+
+  .login-card {
+    margin: 20px auto;
+  }
+
+  .student-page {
+    padding-top: 5px;
+  }
+
+  .student-page .app-tab-nav {
+    margin: 0 auto 13px;
+  }
+
+  .student-heading {
+    margin: 0 0 10px;
+  }
+
+  .student-heading h1 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .next-lesson-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 3px 10px;
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border: 1px solid #dfe8db;
+    border-radius: 12px;
+    background: #f0f5eb;
+  }
+
+  .next-lesson-card > span:first-child {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .next-lesson-card strong {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .next-lesson-card > span:last-child {
+    grid-column: 2;
+    color: var(--green);
+    font-size: 12px;
+  }
+
+  .student-schedule {
+    margin: 0;
+  }
+
+  .student-schedule .schedule-toolbar {
+    padding: 0;
+    border: 0;
+  }
+
+  .student-schedule-label {
+    margin: 0 0 3px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .student-schedule .schedule-toolbar h2 {
+    font-size: 18px;
+  }
+
+  .student-schedule .week-navigation {
+    gap: 2px;
+  }
+
+  .student-schedule .week-navigation a {
+    min-width: 40px;
+    min-height: 42px;
+    padding: 0 8px;
+  }
+
+  .student-schedule .week-navigation .week-step {
+    width: 40px;
+  }
+
+  .student-schedule .day-picker {
+    gap: 5px;
+    margin: 10px -2px 0;
+    padding: 2px 2px 5px;
+  }
+
+  .student-schedule .day-picker-link {
+    min-height: 70px;
+  }
+
+  .student-schedule .day-picker-count {
+    font-size: 12px;
+  }
+
+  .selected-day-heading {
+    margin: 8px 0 9px;
+    padding: 0;
+    border: 0;
+  }
+
+  .selected-day-heading h3 {
+    font-size: 15px;
+  }
+
+  .selected-day-heading span {
+    font-size: 12px;
+  }
+
+  .student-slot-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .student-slot {
+    padding: 12px;
+    border: 1px solid #e1e7dc;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .student-slot-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .student-slot-time {
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .student-slot-meta,
+  .student-slot-approval {
+    margin: 3px 0 0;
+    color: #536158;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .student-slot-approval {
+    color: var(--muted);
+  }
+
+  .student-slot-action,
+  .student-slot-action form {
+    width: 100%;
+  }
+
+  .student-slot-action .primary-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .student-slot-action .slot-status {
+    width: 100%;
+    min-height: 42px;
+    padding: 6px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .student-slot-note {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .booking-feedback {
+    margin: 10px 0 0;
+    padding: 9px 10px;
+    border-radius: 9px;
+    color: #285d3b;
+    background: #edf6ec;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .booking-feedback.is-error {
+    color: #8a332c;
+    background: #fff0ed;
+  }
+
+  .student-empty-state {
+    padding: 22px 8px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .student-empty-state p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .student-empty-state span {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+  }
+
+  .schedule-footnote {
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .student-page .admin-card {
+    padding: 16px 13px;
+  }
+
+  .weekly-hours-row {
+    grid-template-columns: minmax(72px, 0.8fr) minmax(90px, 1fr) auto minmax(90px, 1fr);
+    gap: 6px;
+  }
+
+  .weekly-hours-day {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .weekly-hours-time input {
+    min-height: 44px;
+    padding: 0 5px;
+    font-size: 13px;
+  }
+
+  .date-override-form {
+    display: block;
+  }
+
+  .date-override-form fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .date-override-form fieldset > label:first-child,
+  .date-override-form fieldset > button {
+    grid-column: 1 / -1;
+  }
+
+  .lesson-request-group-heading {
+    align-items: flex-start;
+  }
+
+  .lesson-request-group-heading h3 {
+    font-size: 14px;
+  }
+
+  .lesson-request-group-heading span {
+    font-size: 12px;
+  }
+
+  .lesson-request-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .lesson-request-item .reservation-actions,
+  .lesson-request-item .reservation-actions form {
+    width: 100%;
+  }
+
+  .lesson-request-item .reservation-actions form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .group-approve-button {
+    min-height: 40px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
+  .availability-overrides .admin-list-item {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .availability-overrides .text-button {
+    min-height: 44px;
+  }
+
+  .invite-link-result {
+    display: grid;
+    gap: 8px;
+  }
+
+  .invite-copy-button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

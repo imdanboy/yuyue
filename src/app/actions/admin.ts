@@ -5,64 +5,115 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { InviteActionState } from "@/app/admin/students/invite-form";
 import { getSiteUrl } from "@/lib/supabase/config";
+import { getSeoulDateKey } from "@/lib/slots";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function adminError(error: { message: string }) {
   if (error.message.includes("slot_time_conflict")) return "overlap";
   if (error.message.includes("slot_must_be_in_future")) return "past";
   if (error.message.includes("slot_already_started")) return "started";
+  if (error.message.includes("lesson_request_time_conflict")) return "request-conflict";
+  if (error.message.includes("lesson_request_outside_availability")) return "request-hours-changed";
+  if (error.message.includes("lesson_request_already_started")) return "request-started";
+  if (error.message.includes("lesson_request_not_pending")) return "request-not-pending";
   if (error.message.includes("booking_not_pending")) return "not-pending";
   if (error.message.includes("booking_not_found")) return "not-found";
   return "error";
 }
 
-export async function createSlot(formData: FormData) {
-  const date = String(formData.get("date") ?? "");
-  const time = String(formData.get("time") ?? "");
-  const duration = Number(formData.get("duration") ?? 60);
-  const capacity = Number(formData.get("capacity") ?? 1);
-  const approvalMode = String(formData.get("approvalMode") ?? "instant");
-  const note = String(formData.get("note") ?? "").trim();
-  const supabase = await createSupabaseServerClient();
-
-  if (
-    !supabase || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
-    ![15, 30, 45, 60, 90, 120, 180, 240].includes(duration) ||
-    ![1, 2, 3].includes(capacity) || !["instant", "approval"].includes(approvalMode) || note.length > 500
-  ) redirect("/admin/slots?result=invalid");
-
-  const startsAt = new Date(`${date}T${time}:00+09:00`);
-  const [year, month, day] = date.split("-").map(Number);
-  const calendarDate = new Date(Date.UTC(year, month - 1, day));
-  if (
-    Number.isNaN(startsAt.getTime()) || calendarDate.getUTCFullYear() !== year ||
-    calendarDate.getUTCMonth() !== month - 1 || calendarDate.getUTCDate() !== day
-  ) redirect("/admin/slots?result=invalid");
-
-  const { error } = await supabase.rpc("create_slot", {
-    p_starts_at: startsAt.toISOString(),
-    p_duration_min: duration,
-    p_capacity: capacity,
-    p_approval_mode: approvalMode,
-    p_note: note,
+export async function saveWeeklyAvailability(formData: FormData) {
+  const windows = Array.from({ length: 7 }, (_, weekday) => {
+    const isOpen = formData.get(`isOpen_${weekday}`) === "on";
+    const opensAt = String(formData.get(`opensAt_${weekday}`) ?? "");
+    const closesAt = String(formData.get(`closesAt_${weekday}`) ?? "");
+    return {
+      weekday,
+      is_open: isOpen,
+      opens_at: isOpen ? opensAt : null,
+      closes_at: isOpen ? closesAt : null,
+      updated_at: new Date().toISOString(),
+    };
   });
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (windows.some((window) => window.is_open && (
+    !window.opens_at || !window.closes_at || !timePattern.test(window.opens_at) ||
+    !timePattern.test(window.closes_at) ||
+    Number(window.closes_at.slice(0, 2)) * 60 + Number(window.closes_at.slice(3)) -
+      (Number(window.opens_at.slice(0, 2)) * 60 + Number(window.opens_at.slice(3))) < 60
+  ))) redirect("/admin/slots?result=invalid");
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/login?error=setup");
+  const { error } = await supabase.from("weekly_availability").upsert(windows, { onConflict: "weekday" });
   revalidatePath("/");
   revalidatePath("/admin/slots");
-  redirect(`/admin/slots?result=${error ? adminError(error) : "created"}`);
+  redirect(`/admin/slots?result=${error ? "error" : "weekly-saved"}`);
 }
 
-export async function setSlotStatus(formData: FormData) {
-  const slotId = String(formData.get("slotId") ?? "");
-  const status = String(formData.get("status") ?? "");
-  const supabase = await createSupabaseServerClient();
-  if (!supabase || !/^[0-9a-f-]{36}$/i.test(slotId) || !["open", "closed"].includes(status)) {
+export async function saveDateAvailability(formData: FormData) {
+  const serviceDate = String(formData.get("serviceDate") ?? "");
+  const isOpen = formData.get("isOpen") === "on";
+  const opensAt = String(formData.get("opensAt") ?? "");
+  const closesAt = String(formData.get("closesAt") ?? "");
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+  const isValidOpenWindow = !isOpen || (
+    timePattern.test(opensAt) && timePattern.test(closesAt) &&
+    Number(closesAt.slice(0, 2)) * 60 + Number(closesAt.slice(3)) -
+      (Number(opensAt.slice(0, 2)) * 60 + Number(opensAt.slice(3))) >= 60
+  );
+  if (!datePattern.test(serviceDate) || serviceDate < getSeoulDateKey() || !isValidOpenWindow) {
     redirect("/admin/slots?result=invalid");
   }
 
-  const { error } = await supabase.rpc("set_slot_status", { p_slot_id: slotId, p_status: status });
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/login?error=setup");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error } = await supabase.from("date_availability_overrides").upsert({
+    service_date: serviceDate,
+    is_open: isOpen,
+    opens_at: isOpen ? opensAt : null,
+    closes_at: isOpen ? closesAt : null,
+    updated_by: user.id,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "service_date" });
   revalidatePath("/");
   revalidatePath("/admin/slots");
-  redirect(`/admin/slots?result=${error ? adminError(error) : "updated"}`);
+  redirect(`/admin/slots?result=${error ? "error" : "date-saved"}`);
+}
+
+export async function clearDateAvailability(formData: FormData) {
+  const serviceDate = String(formData.get("serviceDate") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) redirect("/admin/slots?result=invalid");
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/login?error=setup");
+  const { error } = await supabase.from("date_availability_overrides").delete().eq("service_date", serviceDate);
+  revalidatePath("/");
+  revalidatePath("/admin/slots");
+  redirect(`/admin/slots?result=${error ? "error" : "date-cleared"}`);
+}
+
+export async function resolveLessonRequest(formData: FormData) {
+  const requestId = String(formData.get("requestId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const supabase = await createSupabaseServerClient();
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(requestId) || !["approve", "approve_all", "reject"].includes(decision)) {
+    redirect("/admin?requestResult=invalid");
+  }
+
+  const { data, error } = await supabase.rpc("resolve_lesson_request", {
+    p_request_id: requestId,
+    p_decision: decision,
+  });
+  revalidatePath("/");
+  revalidatePath("/me/reservations");
+  revalidatePath("/admin");
+  const result = error ? adminError(error) : decision === "reject" ? "rejected" : "approved";
+  const count = error || decision === "reject" ? "" : `&approved=${data ?? 0}`;
+  redirect(`/admin?requestResult=${result}${count}`);
 }
 
 export async function resolveBooking(formData: FormData) {

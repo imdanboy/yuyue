@@ -23,7 +23,7 @@ test("service worker registers from the public app shell", async ({ page }) => {
   });
 });
 
-test("navigation shows an immediate pending label while the destination is loading", async ({ browser }) => {
+test("navigation keeps its label while the destination is loading", async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3210",
     serviceWorkers: "block",
@@ -36,8 +36,8 @@ test("navigation shows an immediate pending label while the destination is loadi
 
   await page.goto("/invite/feedback-test");
   await page.getByRole("link", { name: /로그인으로/ }).click();
-  await expect(page.getByText("로그인 화면 여는 중…")).toBeVisible();
-  await expect(page.getByText("화면을 불러오고 있습니다…")).toBeVisible();
+  await expect(page.locator(".navigation-link-content[aria-busy='true']")).toBeVisible();
+  await expect(page.getByRole("link", { name: /로그인으로/ })).toBeVisible();
   await context.close();
 });
 
@@ -60,7 +60,10 @@ test("login requests an email code without enabling public signup", async ({ pag
   await expect(codeInput).toHaveAttribute("maxlength", "8");
   await expect(page.getByText("student@example.com", { exact: false })).toBeVisible();
   await expect(page.getByText("메일의 링크를 여는 대신 코드를 이 앱에 입력하면 바로 로그인됩니다.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "로그인" })).toHaveCSS("width", "296px");
+  const loginButton = await page.getByRole("button", { name: "로그인" }).boundingBox();
+  const codeField = await codeInput.boundingBox();
+  expect(loginButton?.width).toBeGreaterThan(280);
+  expect(loginButton?.width).toBe(codeField?.width);
   await expect(codeInput).toHaveCSS("font-size", "16px");
   expect(requestBody?.email).toBe("student@example.com");
   expect(requestBody?.create_user).toBe(false);

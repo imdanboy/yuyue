@@ -1,87 +1,103 @@
-import { createSlot, setSlotStatus } from "@/app/actions/admin";
+import { clearDateAvailability, saveDateAvailability, saveWeeklyAvailability } from "@/app/actions/admin";
 import { AppNavigation } from "@/app/ui/app-navigation";
 import { LogoutButton } from "@/app/ui/logout-button";
 import { SubmitButton } from "@/app/ui/submit-button";
-import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
+import { DEFAULT_WEEKLY_AVAILABILITY, formatSlotDate, getSeoulDateKey } from "@/lib/slots";
 import { requireActiveAdmin } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
+const weekdayNames = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+
 const messages: Record<string, string> = {
-  created: "수업 슬롯을 만들었습니다.",
-  updated: "슬롯 상태를 변경했습니다.",
-  overlap: "다른 슬롯과 시간이 겹칩니다.",
-  past: "미래 시간을 선택해 주세요.",
-  invalid: "입력값을 확인해 주세요.",
-  error: "슬롯을 저장하지 못했습니다.",
+  "weekly-saved": "요일별 운영시간을 저장했어요.",
+  "date-saved": "날짜별 운영시간을 저장했어요.",
+  "date-cleared": "날짜별 예외를 지우고 기본 운영시간으로 되돌렸어요.",
+  invalid: "날짜나 운영시간을 확인해 주세요. 수업 60분을 확보할 수 있어야 해요.",
+  error: "운영시간을 저장하지 못했어요.",
 };
 
 export default async function AdminSlotsPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const { supabase } = await requireActiveAdmin();
-  const [{ data: slots, error }, { result }] = await Promise.all([
-    supabase.from("slots").select("id, starts_at, duration_min, capacity, approval_mode, status, note").order("starts_at", { ascending: true }),
+  const today = getSeoulDateKey();
+  const [{ data: weeklyRows, error: weeklyError }, { data: overrides, error: overridesError }, { result }] = await Promise.all([
+    supabase.from("weekly_availability").select("weekday, is_open, opens_at, closes_at").order("weekday"),
+    supabase.from("date_availability_overrides").select("service_date, is_open, opens_at, closes_at").gte("service_date", today).order("service_date"),
     searchParams,
   ]);
-  const now = new Date().getTime();
-  const upcomingSlots = (slots ?? [])
-    .filter((slot) => new Date(slot.starts_at).getTime() >= now)
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  const pastSlots = (slots ?? [])
-    .filter((slot) => new Date(slot.starts_at).getTime() < now)
-    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
-  const renderSlot = (slot: NonNullable<typeof slots>[number]) => (
-    <li className="admin-list-item" key={slot.id}>
-      <div>
-        <strong>{formatSlotDate(getSeoulDateKeyForInstant(slot.starts_at))} · {formatSlotTime(slot.starts_at)}</strong>
-        <p>{slot.duration_min}분 · 정원 {slot.capacity}명 · {slot.approval_mode === "instant" ? "즉시 확정" : "선생님 승인"}{slot.note ? ` · ${slot.note}` : ""}</p>
-      </div>
-      <div className="reservation-actions">
-        <span className={`status-pill ${slot.status === "open" ? "status-confirmed" : "status-cancelled"}`}>{slot.status === "open" ? "예약 열림" : "마감"}</span>
-        <form action={setSlotStatus}>
-          <input type="hidden" name="slotId" value={slot.id} />
-          <SubmitButton className="text-button" pendingText="변경 중…" name="status" value={slot.status === "open" ? "closed" : "open"}>
-            {slot.status === "open" ? "마감하기" : "다시 열기"}
-          </SubmitButton>
-        </form>
-      </div>
-    </li>
-  );
+  const availabilityReady = !weeklyError && !overridesError && weeklyRows?.length === 7;
+  const weeklyByDay = new Map((weeklyRows?.length === 7 ? weeklyRows : DEFAULT_WEEKLY_AVAILABILITY).map((row) => [row.weekday, row]));
 
   return (
-    <section className="schedule-page admin-page">
+    <section className="schedule-page admin-page availability-page">
       <div className="schedule-heading">
-        <div><p className="eyebrow">SCHEDULE SETTINGS</p><h1>슬롯 관리</h1><p className="intro-copy">개별 수업 시간을 만들고 예약을 열거나 마감합니다.</p></div>
+        <div><h1>운영시간</h1><p className="intro-copy">학생이 신청할 수 있는 시간을 정합니다. 승인된 예약은 시간 변경의 영향을 받지 않아요.</p></div>
         <LogoutButton className="secondary-button page-logout" />
       </div>
       <AppNavigation role="admin" active="slots" />
-      {result && messages[result] ? <p className={`result-message ${result === "overlap" || result === "past" || result === "invalid" || result === "error" ? "error" : ""}`} role="status">{messages[result]}</p> : null}
-      <section className="admin-card" aria-labelledby="create-slot-title">
-        <div className="admin-card-heading"><div><p className="eyebrow">NEW LESSON</p><h2 id="create-slot-title">새 슬롯 만들기</h2></div></div>
-        <form className="admin-form slot-create-form" action={createSlot}>
-          <label>날짜<input required type="date" name="date" /></label>
-          <label>시작 시간 (한국 시간)<input required type="time" name="time" /></label>
-          <label>수업 길이<select name="duration" defaultValue="60">{[15, 30, 45, 60, 90, 120, 180, 240].map((value) => <option key={value} value={value}>{value}분</option>)}</select></label>
-          <label>정원<select name="capacity" defaultValue="1"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option></select></label>
-          <label>예약 확정 방식<select name="approvalMode" defaultValue="instant"><option value="instant">즉시 확정</option><option value="approval">선생님 승인</option></select></label>
-          <label className="wide-field">메모 (선택)<input type="text" name="note" maxLength={500} /></label>
-          <SubmitButton className="primary-button" pendingText="만드는 중…">슬롯 만들기</SubmitButton>
+      {result && messages[result] ? <p className={`result-message ${result === "invalid" || result === "error" ? "error" : ""}`} role="status">{messages[result]}</p> : null}
+
+      <section className="admin-card" aria-labelledby="weekly-hours-title">
+        <div className="admin-card-heading"><h2 id="weekly-hours-title">요일별 기본 시간</h2></div>
+        <p className="settings-description">기본값은 월–토 오전 9시–오후 8시, 일요일 휴무예요. 수업은 60분이며 시간은 한국시간 기준입니다.</p>
+        {!availabilityReady ? <p className="schedule-message error" role="status">운영시간 DB 변경이 아직 적용되지 않아 설정 미리보기만 표시합니다.</p> : null}
+        <form className="weekly-hours-form" action={saveWeeklyAvailability}>
+          <fieldset disabled={!availabilityReady}>
+            {weekdayNames.map((dayName, weekday) => {
+              const row = weeklyByDay.get(weekday);
+              return (
+                <div className="weekly-hours-row" key={weekday}>
+                  <label className="weekly-hours-day">
+                    <input type="checkbox" name={`isOpen_${weekday}`} defaultChecked={row?.is_open ?? weekday !== 0} />
+                    <span>{dayName}</span>
+                  </label>
+                  <label className="weekly-hours-time">
+                    <span className="visually-hidden">{dayName} 시작</span>
+                    <input type="time" name={`opensAt_${weekday}`} defaultValue={row?.opens_at?.slice(0, 5) ?? (weekday === 0 ? "" : "09:00")} />
+                  </label>
+                  <span className="weekly-hours-separator" aria-hidden="true">–</span>
+                  <label className="weekly-hours-time">
+                    <span className="visually-hidden">{dayName} 종료</span>
+                    <input type="time" name={`closesAt_${weekday}`} defaultValue={row?.closes_at?.slice(0, 5) ?? (weekday === 0 ? "" : "20:00")} />
+                  </label>
+                </div>
+              );
+            })}
+            <SubmitButton className="primary-button" pendingText="저장 중…">요일별 시간 저장</SubmitButton>
+          </fieldset>
         </form>
       </section>
-      <section className="admin-card" aria-labelledby="upcoming-slots-title">
-        <div className="admin-card-heading"><div><p className="eyebrow">UPCOMING</p><h2 id="upcoming-slots-title">다가오는 수업</h2></div></div>
-        {error ? <p className="schedule-message error" role="alert">슬롯을 불러오지 못했습니다.</p> : upcomingSlots.length ? (
-          <ul className="admin-list">{upcomingSlots.map(renderSlot)}</ul>
-        ) : <p className="schedule-message">예정된 수업이 없습니다. 위에서 새 수업 시간을 만들어 주세요.</p>}
+
+      <section className="admin-card" aria-labelledby="date-hours-title">
+        <div className="admin-card-heading"><h2 id="date-hours-title">특정 날짜 변경</h2></div>
+        <p className="settings-description">휴일이나 임시 변경은 날짜 하나만 따로 지정해요. 설정한 날짜는 요일별 기본 시간을 덮어씁니다.</p>
+        <form className="admin-form date-override-form" action={saveDateAvailability}>
+          <fieldset disabled={!availabilityReady}>
+            <label>날짜<input required type="date" name="serviceDate" min={today} /></label>
+            <label>시작<input type="time" name="opensAt" defaultValue="09:00" /></label>
+            <label>종료<input type="time" name="closesAt" defaultValue="20:00" /></label>
+            <label className="date-open-toggle"><input type="checkbox" name="isOpen" defaultChecked /> 수업 가능</label>
+            <SubmitButton className="primary-button" pendingText="저장 중…">이 날짜 저장</SubmitButton>
+          </fieldset>
+        </form>
+        {overridesError ? <p className="schedule-message error" role="alert">날짜별 변경사항을 불러오지 못했습니다.</p> : null}
+        {overrides?.length ? (
+          <ul className="availability-overrides">
+            {overrides.map((override) => (
+              <li className="admin-list-item" key={override.service_date}>
+                <div>
+                  <strong>{formatSlotDate(override.service_date)}</strong>
+                  <p>{override.is_open ? `${override.opens_at?.slice(0, 5)}–${override.closes_at?.slice(0, 5)}` : "휴무"}</p>
+                </div>
+                <form action={clearDateAvailability}>
+                  <input type="hidden" name="serviceDate" value={override.service_date} />
+                  <SubmitButton className="text-button" pendingText="변경 중…">기본시간 적용</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
-      {pastSlots.length ? (
-        <details className="admin-card past-slots">
-          <summary className="admin-card-heading">
-            <span><span className="eyebrow">HISTORY</span><strong>지난 수업 {pastSlots.length}개</strong></span>
-            <span aria-hidden="true">⌄</span>
-          </summary>
-          <ul className="admin-list">{pastSlots.map(renderSlot)}</ul>
-        </details>
-      ) : null}
     </section>
   );
 }

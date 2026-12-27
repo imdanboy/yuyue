@@ -1,6 +1,6 @@
 import { NavigationLink } from "@/app/ui/navigation-link";
 
-type StudentPage = "schedule" | "reservations" | "settings";
+type StudentPage = "request" | "reservations" | "settings";
 type AdminPage = "bookings" | "slots" | "students";
 
 const studentItems: Array<{
@@ -8,11 +8,11 @@ const studentItems: Array<{
   href: string;
   label: string;
   pendingLabel: string;
-  icon: "calendar" | "book" | "bell" | "users";
+  icon: "calendar" | "book" | "bell" | "users" | "settings";
 }> = [
-  { id: "schedule", href: "/", label: "시간표", pendingLabel: "시간표 불러오는 중…", icon: "calendar" },
+  { id: "request", href: "/", label: "신청", pendingLabel: "신청 화면 불러오는 중…", icon: "calendar" },
   { id: "reservations", href: "/me/reservations", label: "내 예약", pendingLabel: "예약 불러오는 중…", icon: "book" },
-  { id: "settings", href: "/settings", label: "알림", pendingLabel: "설정 불러오는 중…", icon: "bell" },
+  { id: "settings", href: "/settings", label: "설정", pendingLabel: "설정 불러오는 중…", icon: "settings" },
 ];
 
 const adminItems: Array<{
@@ -20,14 +20,14 @@ const adminItems: Array<{
   href: string;
   label: string;
   pendingLabel: string;
-  icon: "calendar" | "book" | "bell" | "users";
+  icon: "calendar" | "book" | "bell" | "users" | "settings";
 }> = [
   { id: "bookings", href: "/admin", label: "예약", pendingLabel: "예약 불러오는 중…", icon: "book" },
-  { id: "slots", href: "/admin/slots", label: "시간표", pendingLabel: "시간표 불러오는 중…", icon: "calendar" },
+  { id: "slots", href: "/admin/slots", label: "운영시간", pendingLabel: "운영시간 불러오는 중…", icon: "calendar" },
   { id: "students", href: "/admin/students", label: "수강생", pendingLabel: "수강생 불러오는 중…", icon: "users" },
 ];
 
-function TabIcon({ name }: { name: "calendar" | "book" | "bell" | "users" }) {
+function TabIcon({ name }: { name: "calendar" | "book" | "bell" | "users" | "settings" }) {
   if (name === "calendar") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -55,6 +55,15 @@ function TabIcon({ name }: { name: "calendar" | "book" | "bell" | "users" }) {
     );
   }
 
+  if (name === "settings") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2.75v2M12 19.25v2M21.25 12h-2M4.75 12h-2M18.54 5.46l-1.42 1.42M6.88 17.12l-1.42 1.42M18.54 18.54l-1.42-1.42M6.88 6.88 5.46 5.46" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
@@ -75,7 +84,7 @@ export function AppNavigation({
   const items = role === "student" ? studentItems : adminItems;
 
   return (
-    <nav className={`app-tab-nav app-tab-nav-${role}`} aria-label={role === "student" ? "학생 메뉴" : "원장 메뉴"}>
+    <nav className={`app-tab-nav app-tab-nav-${role}`} aria-label={role === "student" ? "학생 메뉴" : "선생님 메뉴"}>
       {items.map((item) => {
         const isActive = item.id === active;
         return (
