@@ -33,7 +33,7 @@ export default async function AdminSlotsPage({ searchParams }: { searchParams: P
     <li className="admin-list-item" key={slot.id}>
       <div>
         <strong>{formatSlotDate(getSeoulDateKeyForInstant(slot.starts_at))} · {formatSlotTime(slot.starts_at)}</strong>
-        <p>{slot.duration_min}분 · 정원 {slot.capacity}명 · {slot.approval_mode === "instant" ? "즉시 확정" : "원장 승인"}{slot.note ? ` · ${slot.note}` : ""}</p>
+        <p>{slot.duration_min}분 · 정원 {slot.capacity}명 · {slot.approval_mode === "instant" ? "즉시 확정" : "선생님 승인"}{slot.note ? ` · ${slot.note}` : ""}</p>
       </div>
       <div className="reservation-actions">
         <span className={`status-pill ${slot.status === "open" ? "status-confirmed" : "status-cancelled"}`}>{slot.status === "open" ? "예약 열림" : "마감"}</span>
@@ -62,7 +62,7 @@ export default async function AdminSlotsPage({ searchParams }: { searchParams: P
           <label>시작 시간 (한국 시간)<input required type="time" name="time" /></label>
           <label>수업 길이<select name="duration" defaultValue="60">{[15, 30, 45, 60, 90, 120, 180, 240].map((value) => <option key={value} value={value}>{value}분</option>)}</select></label>
           <label>정원<select name="capacity" defaultValue="1"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option></select></label>
-          <label>예약 확정 방식<select name="approvalMode" defaultValue="instant"><option value="instant">즉시 확정</option><option value="approval">원장 승인</option></select></label>
+          <label>예약 확정 방식<select name="approvalMode" defaultValue="instant"><option value="instant">즉시 확정</option><option value="approval">선생님 승인</option></select></label>
           <label className="wide-field">메모 (선택)<input type="text" name="note" maxLength={500} /></label>
           <SubmitButton className="primary-button" pendingText="만드는 중…">슬롯 만들기</SubmitButton>
         </form>

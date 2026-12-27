@@ -24,7 +24,7 @@ export default async function InvitePage({
       <h1 id="invite-title">초대 수락</h1>
       <p className="intro-copy">초대를 받을 이메일 주소를 입력하면 인증 링크를 보내드립니다.</p>
       <InviteForm code={code} />
-      <p className="help-copy">초대 링크는 한 번만 사용할 수 있습니다. 링크가 만료되었다면 원장님께 새 링크를 요청해 주세요.</p>
+      <p className="help-copy">초대 링크는 한 번만 사용할 수 있습니다. 링크가 만료되었다면 선생님께 새 링크를 요청해 주세요.</p>
     </section>
   );
 }

@@ -119,7 +119,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
         {profile.role === "admin" ? (
           <div className="home-actions">
-            <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="원장 화면 여는 중…">원장 관리</NavigationLink>
+            <NavigationLink className="secondary-button button-link" href="/admin" pendingLabel="선생님 화면 여는 중…">선생님 관리</NavigationLink>
             <LogoutButton />
           </div>
         ) : null}
@@ -179,7 +179,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                       <time className="slot-time" dateTime={slot.starts_at}>{formatSlotTime(slot.starts_at)}</time>
                       <div className="slot-details">
                         <span>{slot.duration_min}분 수업 · 정원 {slot.capacity}명</span>
-                        <span>{slot.approval_mode === "instant" ? "예약 즉시 확정" : "원장 확인 후 확정"}</span>
+                        <span>{slot.approval_mode === "instant" ? "예약 즉시 확정" : "선생님 확인 후 확정"}</span>
                         {slot.note ? <p>{slot.note}</p> : null}
                       </div>
                       <div className="slot-action">

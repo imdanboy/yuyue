@@ -12,7 +12,7 @@ type PageProps = { searchParams: Promise<{ result?: string }> };
 
 const messages: Record<string, string> = {
   cancelled: "예약을 취소했습니다.",
-  deadline: "수업 시작 24시간 전까지만 앱에서 취소할 수 있습니다. 원장님께 문의해 주세요.",
+  deadline: "수업 시작 24시간 전까지만 앱에서 취소할 수 있습니다. 선생님께 문의해 주세요.",
   "already-cancelled": "이미 취소된 예약입니다.",
   error: "예약을 취소하지 못했습니다. 다시 시도해 주세요.",
 };

@@ -8,10 +8,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const errorMessages: Record<string, string> = {
-  setup: "인증 설정이 완료되지 않았습니다. 원장님께 문의해 주세요.",
+  setup: "인증 설정이 완료되지 않았습니다. 선생님께 문의해 주세요.",
   link: "이메일 인증이 만료되었거나 이미 사용되었습니다. 로그인 코드를 다시 요청해 주세요.",
-  invite: "초대 링크가 만료되었거나 이미 사용되었습니다. 원장님께 새 링크를 요청해 주세요.",
-  "not-member": "활성 수강생 계정이 아닙니다. 초대 링크를 확인하거나 원장님께 문의해 주세요.",
+  invite: "초대 링크가 만료되었거나 이미 사용되었습니다. 선생님께 새 링크를 요청해 주세요.",
+  "not-member": "활성 수강생 계정이 아닙니다. 초대 링크를 확인하거나 선생님께 문의해 주세요.",
 };
 
 export default async function LoginPage({
@@ -30,7 +30,7 @@ export default async function LoginPage({
       </p>
       {error && errorMessages[error] && <p className="form-message error" role="alert">{errorMessages[error]}</p>}
       <LoginForm />
-      <p className="help-copy">아직 계정이 없으신가요? 원장님이 보내드린 초대 링크를 열어 주세요.</p>
+      <p className="help-copy">아직 계정이 없으신가요? 선생님이 보내드린 초대 링크를 열어 주세요.</p>
     </section>
   );
 }
