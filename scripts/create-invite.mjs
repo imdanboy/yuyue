@@ -5,8 +5,9 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secretKey = process.env.SUPABASE_SECRET_KEY;
 const adminUserId = process.env.YUYUE_ADMIN_USER_ID;
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-const email = process.argv[2]?.trim().toLowerCase() || null;
-const expiresInDays = Number(process.argv[3] ?? "7");
+const studentName = process.argv[2]?.trim() ?? "";
+const email = process.argv[3]?.trim().toLowerCase() ?? "";
+const expiresInDays = Number(process.argv[4] ?? "7");
 
 if (!supabaseUrl || !secretKey || !adminUserId) {
   console.error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, and YUYUE_ADMIN_USER_ID in .env.local.");
@@ -18,8 +19,13 @@ if (!Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 90)
   process.exit(1);
 }
 
-if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-  console.error("The optional email address is invalid.");
+if (!studentName || studentName.length > 120) {
+  console.error("Provide a student name between 1 and 120 characters.");
+  process.exit(1);
+}
+
+if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  console.error("Provide a valid student email address.");
   process.exit(1);
 }
 
@@ -33,6 +39,7 @@ const supabase = createClient(supabaseUrl, secretKey, {
 const { error } = await supabase.from("invites").insert({
   token_hash: tokenHash,
   created_by: adminUserId,
+  student_name: studentName,
   email,
   expires_at: expiresAt,
 });

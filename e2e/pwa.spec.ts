@@ -128,6 +128,18 @@ test("private settings page redirects unauthenticated visitors", async ({ page }
   await expect(page).toHaveURL(/\/login/);
 });
 
+test("teacher class list requires an active admin", async ({ page }) => {
+  await page.goto("/admin/classes");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("student home, reservations, and monthly requests require a session", async ({ page }) => {
+  for (const route of ["/", "/me/reservations", "/me/reservations/list", "/request"]) {
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/login/);
+  }
+});
+
 test("login layout fits a narrow mobile viewport without a dead-end home link", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/login");

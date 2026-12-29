@@ -1,14 +1,16 @@
-import { resolveBooking, resolveLessonRequest } from "@/app/actions/admin";
+import { resolveLessonRequest } from "@/app/actions/admin";
 import { AppNavigation } from "@/app/ui/app-navigation";
 import { ConfirmSubmitButton } from "@/app/ui/confirm-submit-button";
+import { LessonCalendar, type LessonCalendarEntry } from "@/app/ui/lesson-calendar";
 import { LogoutButton } from "@/app/ui/logout-button";
+import { NavigationLink } from "@/app/ui/navigation-link";
 import { SubmitButton } from "@/app/ui/submit-button";
-import { formatSlotDate, formatSlotTime, getSeoulDateKeyForInstant } from "@/lib/slots";
+import { formatSlotDate, formatSlotTime, getSeoulDateKey, getSeoulDateKeyForInstant, isDateKey } from "@/lib/slots";
 import { requireActiveAdmin } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = { result?: string; requestResult?: string; approved?: string };
+type SearchParams = { result?: string; requestResult?: string; approved?: string; view?: string; date?: string };
 
 const bookingMessages: Record<string, string> = {
   approved: "기존 예약을 승인했습니다.",
@@ -59,22 +61,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
   const slotById = new Map(slotRows.map((slot) => [slot.id, slot]));
   const nameById = new Map((profileResult.data ?? []).map((student) => [student.id, student.name]));
-  const activeCountBySlot = new Map<string, number>();
-  for (const booking of bookings ?? []) {
-    activeCountBySlot.set(booking.slot_id, (activeCountBySlot.get(booking.slot_id) ?? 0) + 1);
-  }
-
   const orderedBookings = [...(bookings ?? [])].sort((left, right) =>
     (slotById.get(left.slot_id)?.starts_at ?? "").localeCompare(slotById.get(right.slot_id)?.starts_at ?? ""),
   );
-  const bookingsByDate = new Map<string, typeof orderedBookings>();
+  const bookingsBySlot = new Map<string, typeof orderedBookings>();
   for (const booking of orderedBookings) {
-    const slot = slotById.get(booking.slot_id);
-    if (!slot) continue;
-    const dateKey = getSeoulDateKeyForInstant(slot.starts_at);
-    bookingsByDate.set(dateKey, [...(bookingsByDate.get(dateKey) ?? []), booking]);
+    bookingsBySlot.set(booking.slot_id, [...(bookingsBySlot.get(booking.slot_id) ?? []), booking]);
   }
-
+  const calendarEntries: LessonCalendarEntry[] = [...bookingsBySlot].flatMap(([slotId, slotBookings]) => {
+    const slot = slotById.get(slotId);
+    if (!slot) return [];
+    const studentNames = slotBookings.map((booking) => nameById.get(booking.user_id) || "이름 미등록");
+    const hasPending = slotBookings.some((booking) => booking.status === "pending");
+    return [{
+      startsAt: slot.starts_at,
+      title: `${hasPending ? "승인 대기" : "수업"} · ${slotBookings.length}명`,
+      detail: `${studentNames.join(", ")} · ${slot.duration_min}분${slot.source === "request" ? " · 그룹 수업" : ""}`,
+      tone: hasPending ? "pending" : "confirmed",
+    }];
+  });
   const orderedRequests = [...(requests ?? [])].sort((left, right) =>
     left.starts_at.localeCompare(right.starts_at) || left.created_at.localeCompare(right.created_at),
   );
@@ -90,12 +95,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     ? `${params.approved ?? "신청"}명 신청을 승인했습니다.`
     : requestResult;
   const requestIsError = Boolean(requestSuccess && params.requestResult !== "rejected" && params.requestResult !== "approved");
+  const today = getSeoulDateKey();
+  const selectedDate = typeof params.date === "string" && isDateKey(params.date) ? params.date : today;
+  const calendarView = params.view === "month" ? "month" : "week";
 
   return (
     <section className="schedule-page admin-page">
       <div className="schedule-heading">
         <div><h1>예약 관리</h1></div>
-        <LogoutButton className="secondary-button page-logout" />
+        <div className="admin-header-actions">
+          <NavigationLink className="secondary-button" href="/admin/classes" pendingLabel="수업 목록 여는 중…">수업 목록</NavigationLink>
+          <LogoutButton className="secondary-button page-logout" />
+        </div>
       </div>
       <AppNavigation role="admin" active="bookings" />
       {bookingResult ? <p className="result-message" role="status">{bookingResult}</p> : null}
@@ -158,61 +169,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         ) : <p className="schedule-message">대기 중인 신청이 없습니다.</p>}
       </section>
 
-      <section className="admin-card" aria-labelledby="bookings-title">
-        <div className="admin-card-heading"><h2 id="bookings-title">확정된 수업</h2></div>
-        {bookingsByDate.size ? (
-          <div className="booking-days">
-            {[...bookingsByDate].map(([dateKey, dateBookings]) => (
-              <section className="booking-day" key={dateKey} aria-label={formatSlotDate(dateKey)}>
-                <h3>{formatSlotDate(dateKey)}</h3>
-                <ul className="admin-list">
-                  {dateBookings.map((booking) => {
-                    const slot = slotById.get(booking.slot_id);
-                    if (!slot) return null;
-                    return (
-                      <li className="admin-list-item" key={booking.id}>
-                        <div>
-                          <strong>{formatSlotTime(slot.starts_at)}</strong>
-                          <p>{nameById.get(booking.user_id) || "이름 미등록"}{slot.source === "request" ? ` · 그룹 ${activeCountBySlot.get(slot.id) ?? 1}명` : ` · 정원 ${slot.capacity}명`}</p>
-                        </div>
-                        <div className="reservation-actions">
-                          <span className={`status-pill status-${booking.status}`}>{booking.status === "pending" ? "기존 신청 대기" : "확정"}</span>
-                          {booking.status === "pending" ? (
-                            <form action={resolveBooking} className="inline-form-row">
-                              <input type="hidden" name="bookingId" value={booking.id} />
-                              <SubmitButton className="text-button" pendingText="처리 중…" name="status" value="confirmed">승인</SubmitButton>
-                              <ConfirmSubmitButton
-                                className="text-button danger-text"
-                                pendingText="취소 중…"
-                                confirmPrompt="기존 예약을 취소할까요?"
-                                confirmLabel="취소 확인"
-                                name="status"
-                                value="cancelled"
-                              >취소</ConfirmSubmitButton>
-                            </form>
-                          ) : (
-                            <form action={resolveBooking}>
-                              <input type="hidden" name="bookingId" value={booking.id} />
-                              <ConfirmSubmitButton
-                                className="text-button danger-text"
-                                pendingText="취소 중…"
-                                confirmPrompt="예약을 취소할까요?"
-                                confirmLabel="취소 확인"
-                                name="status"
-                                value="cancelled"
-                              >취소</ConfirmSubmitButton>
-                            </form>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </div>
-        ) : <p className="schedule-message">확정된 수업이 없습니다.</p>}
-      </section>
+      <p className="calendar-detail-hint">달력의 예약 시간 블록을 누르면 수업에 참여하는 수강생을 확인할 수 있습니다.</p>
+      <LessonCalendar entries={calendarEntries} basePath="/admin" view={calendarView} selectedDate={selectedDate} today={today} />
     </section>
   );
 }

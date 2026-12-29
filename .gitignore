@@ -1,12 +1,14 @@
 docs/logs/
 node_modules/
 .next/
+.next-review*/
 out/
 build/
 *.tsbuildinfo
 .env*
 !.env.example
 supabase/.temp/
+supabase/.branches/
 playwright-report/
 test-results/
 

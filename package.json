@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
+    "seed:review": "node scripts/seed-review-fixtures.mjs",
     "invite:create": "node --env-file=.env.local scripts/create-invite.mjs"
   },
   "dependencies": {

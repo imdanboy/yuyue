@@ -110,6 +110,7 @@ export async function resolveLessonRequest(formData: FormData) {
   });
   revalidatePath("/");
   revalidatePath("/me/reservations");
+  revalidatePath("/me/reservations/list");
   revalidatePath("/admin");
   const result = error ? adminError(error) : decision === "reject" ? "rejected" : "approved";
   const count = error || decision === "reject" ? "" : `&approved=${data ?? 0}`;
@@ -119,16 +120,19 @@ export async function resolveLessonRequest(formData: FormData) {
 export async function resolveBooking(formData: FormData) {
   const bookingId = String(formData.get("bookingId") ?? "");
   const status = String(formData.get("status") ?? "");
+  const returnTo = formData.get("returnTo") === "/admin/classes" ? "/admin/classes" : "/admin";
   const supabase = await createSupabaseServerClient();
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(bookingId) || !["confirmed", "cancelled"].includes(status)) {
-    redirect("/admin?result=invalid");
+    redirect(`${returnTo}?result=invalid`);
   }
 
   const { error } = await supabase.rpc("resolve_booking", { p_booking_id: bookingId, p_status: status });
   revalidatePath("/");
   revalidatePath("/me/reservations");
+  revalidatePath("/me/reservations/list");
   revalidatePath("/admin");
-  redirect(`/admin?result=${error ? adminError(error) : status === "confirmed" ? "approved" : "cancelled"}`);
+  revalidatePath("/admin/classes");
+  redirect(`${returnTo}?result=${error ? adminError(error) : status === "confirmed" ? "approved" : "cancelled"}`);
 }
 
 export async function setStudentStatus(formData: FormData) {
@@ -145,34 +149,94 @@ export async function setStudentStatus(formData: FormData) {
   redirect(`/admin/students?result=${error ? "error" : "updated"}`);
 }
 
+export async function saveStudentPrivateDetails(formData: FormData) {
+  const studentId = String(formData.get("studentId") ?? "");
+  const ageValue = String(formData.get("age") ?? "").trim();
+  const lessonNote = String(formData.get("lessonNote") ?? "").trim();
+  const age = ageValue ? Number(ageValue) : null;
+  if (
+    !/^[0-9a-f-]{36}$/i.test(studentId) ||
+    (ageValue && (!/^\d{1,3}$/.test(ageValue) || age === null || age < 1 || age > 120)) ||
+    lessonNote.length > 1000
+  ) {
+    redirect("/admin/students?result=details-invalid");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect("/login?error=setup");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: student, error: studentError } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", studentId)
+    .eq("role", "student")
+    .maybeSingle();
+  if (studentError || !student) redirect("/admin/students?result=error");
+
+  const { error } = await supabase.from("student_private_details").upsert({
+    student_id: studentId,
+    age,
+    lesson_note: lessonNote,
+    updated_by: user.id,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "student_id" });
+  revalidatePath("/admin/students");
+  redirect(`/admin/students?result=${error ? "error" : "details-updated"}`);
+}
+
 export async function createStudentInvite(
   _previousState: InviteActionState,
   formData: FormData,
 ): Promise<InviteActionState> {
+  const name = String(formData.get("name") ?? "").trim();
   const emailValue = String(formData.get("email") ?? "").trim().toLowerCase();
-  const email = emailValue || null;
-  if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
-    return { message: "이메일 주소를 확인해 주세요.", url: null };
+  const email = emailValue;
+  if (!name || name.length > 120) {
+    return { message: "수강생 이름을 1~120자로 입력해 주세요.", url: null, tone: "error" };
+  }
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { message: "수강생 이메일 주소를 확인해 주세요.", url: null, tone: "error" };
   }
 
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return { message: "인증 설정이 아직 완료되지 않았습니다.", url: null };
+  if (!supabase) return { message: "인증 설정이 아직 완료되지 않았습니다.", url: null, tone: "error" };
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { message: "다시 로그인해 주세요.", url: null };
+  if (!user) return { message: "다시 로그인해 주세요.", url: null, tone: "error" };
+  const { data: existingStudent, error: existingStudentError } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+  if (existingStudentError) {
+    return { message: "이메일 중복을 확인하지 못했습니다. 다시 시도해 주세요.", url: null, tone: "error" };
+  }
+  if (existingStudent) {
+    return { message: "이미 등록된 수강생 이메일입니다.", url: null, tone: "error" };
+  }
 
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token, "utf8").digest("hex");
   const { error } = await supabase.from("invites").insert({
     token_hash: tokenHash,
     created_by: user.id,
+    student_name: name,
     email,
     expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
   });
 
-  if (error) return { message: "초대 링크를 만들지 못했습니다. 권한과 데이터베이스 마이그레이션을 확인해 주세요.", url: null };
+  if (error) {
+    return {
+      message: error.code === "23505" ? "이 이메일의 수강생 계정이나 초대가 이미 있습니다." : "초대 링크를 만들지 못했습니다. 데이터베이스 마이그레이션을 확인해 주세요.",
+      url: null,
+      tone: "error",
+    };
+  }
   revalidatePath("/admin/students");
   return {
     message: "초대 링크를 7일 동안 사용할 수 있습니다. 학생에게 직접 전달해 주세요.",
     url: new URL(`/invite/${token}`, getSiteUrl()).toString(),
+    tone: "success",
   };
 }

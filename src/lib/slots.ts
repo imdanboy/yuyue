@@ -37,6 +37,10 @@ function parseDateKey(value: string) {
   return date;
 }
 
+export function isDateKey(value: string) {
+  return parseDateKey(value) !== null;
+}
+
 function toDateKey(date: Date) {
   return date.toISOString().slice(0, 10);
 }
@@ -58,6 +62,17 @@ export function getSeoulDateKey(now = new Date()) {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+export function getSeoulTimeKey(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: SLOT_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "00";
+  return `${part("hour")}:${part("minute")}`;
+}
+
 export function getWeekStartKey(requestedDate?: string) {
   const parsed = requestedDate ? parseDateKey(requestedDate) : null;
   const currentDate = parseDateKey(getSeoulDateKey()) ?? new Date();
@@ -71,6 +86,34 @@ export function getWeekDateKeys(weekStartKey: string) {
     date.setUTCDate(start.getUTCDate() + index);
     return toDateKey(date);
   });
+}
+
+export function getMonthDateKeys(dateKey: string) {
+  const date = parseDateKey(dateKey) ?? parseDateKey(getSeoulDateKey()) ?? new Date();
+  const first = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
+  const daysInMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  const leadingDays = (first.getUTCDay() + 6) % 7;
+  const visibleDays = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
+
+  return Array.from({ length: visibleDays }, (_, index) => {
+    const day = new Date(first);
+    day.setUTCDate(index - leadingDays + 1);
+    return toDateKey(day);
+  });
+}
+
+export function shiftMonthDateKey(dateKey: string, months: number) {
+  const date = parseDateKey(dateKey) ?? parseDateKey(getSeoulDateKey()) ?? new Date();
+  const targetMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth() + 1, 0)).getUTCDate();
+  targetMonth.setUTCDate(Math.min(date.getUTCDate(), lastDay));
+  return toDateKey(targetMonth);
+}
+
+export function formatCalendarMonthLabel(dateKey: string) {
+  const date = parseDateKey(dateKey);
+  if (!date) return "월간 일정";
+  return new Intl.DateTimeFormat("ko-KR", { timeZone: "UTC", year: "numeric", month: "long" }).format(date);
 }
 
 export function getWeekBoundaryIso(dateKey: string) {

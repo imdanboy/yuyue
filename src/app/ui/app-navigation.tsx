@@ -10,8 +10,8 @@ const studentItems: Array<{
   pendingLabel: string;
   icon: "calendar" | "book" | "bell" | "users" | "settings";
 }> = [
-  { id: "request", href: "/", label: "신청", pendingLabel: "신청 화면 불러오는 중…", icon: "calendar" },
   { id: "reservations", href: "/me/reservations", label: "내 예약", pendingLabel: "예약 불러오는 중…", icon: "book" },
+  { id: "request", href: "/request", label: "일괄 신청", pendingLabel: "일괄 신청 화면 불러오는 중…", icon: "calendar" },
   { id: "settings", href: "/settings", label: "설정", pendingLabel: "설정 불러오는 중…", icon: "settings" },
 ];
 
